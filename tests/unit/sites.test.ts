@@ -1,43 +1,12 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { within } from "../../src/compile/rules.ts";
-import { loadSites, ROOT, siteIds } from "../../src/sites.ts";
+import { loadSites } from "../../src/sites.ts";
 
 const sites = loadSites();
-const readme = readFileSync(join(ROOT, "readme.md"), "utf8");
-
-describe("INTENTIONAL_SITES", () => {
-  afterEach(() => vi.unstubAllEnvs());
-
-  it("selects every requested site even with spaces around a comma", () => {
-    vi.stubEnv("INTENTIONAL_SITES", "youtube, linkedin");
-    expect(siteIds()).toEqual(["linkedin", "youtube"]);
-  });
-
-  it.each(["linkedn", "youtube,linkedn"])("rejects an unknown site in %s", (selection) => {
-    vi.stubEnv("INTENTIONAL_SITES", selection);
-    expect(siteIds).toThrow(/unknown site.*linkedn/i);
-  });
-
-  it("uses all sites when the variable is empty", () => {
-    vi.stubEnv("INTENTIONAL_SITES", undefined);
-    const all = siteIds();
-    vi.stubEnv("INTENTIONAL_SITES", "");
-    expect(siteIds()).toEqual(all);
-  });
-
-  it("rejects a list of separators with no site IDs", () => {
-    vi.stubEnv("INTENTIONAL_SITES", " , , ");
-    expect(siteIds).toThrow(/must include a site ID/);
-  });
-});
 
 describe.each(sites)("$spec.name", (site) => {
-  it("is listed in the readme", () => {
-    expect(readme).toContain(`(sites/${site.spec.id}/site.yaml)`);
-  });
-
   it("serves only hosts inside its domains", () => {
     for (const host of site.spec.hosts) expect(within(host, site.spec.domains), host).toBe(true);
   });

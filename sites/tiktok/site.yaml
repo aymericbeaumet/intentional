@@ -13,6 +13,7 @@ intentional:
 policy:
   allowed:
     - A single video or photo post opened by URL (vm.tiktok.com and vt.tiktok.com short links lead there), with its comments
+    - Shared photo posts, including the other slides in the same post
     - Profiles and their videos
     - The Following feed and the LIVE streams of accounts you follow
     - Search, hashtag and sound pages
@@ -26,11 +27,16 @@ policy:
     - Suggested accounts on profiles and on the Following page
     - The For You, Explore, LIVE and Short dramas entries of the side navigation
   limitations:
-    - The Following feed is itself a swipe feed. It only holds accounts you follow, but scrolling plays the next one.
+    - Enable playback protection for gesture blocking inside the shared-video player. The list alone removes the related queue and its controls.
+    - Following opens the first video. Open a creator or a direct link to choose another video.
     - The "You may like" tab under a video is matched by its English label. In other languages the tab stays, but the recommendations that fill it are blocked.
     - The suggested accounts panel that opens on a profile after you follow someone is matched by its English "View all" label; its toggle button is hidden in every language.
     - The "Suggested LIVE creators" column of LIVE pages stays visible, because it can't be told apart from the creators you follow without relying on its English title.
     - Without redirects (Brave, uBO Lite, AdGuard without Trusted), For You, Explore and the LIVE hub stay reachable but their feeds are hidden.
+
+singleVideo:
+  path: '^/(?:@[^/]+/(?:video|photo)/[0-9]+|following)/?$'
+  viewer: '#column-list-container, .layout-box #video-card-normal'
 
 redirects:
   - from: '^/(foryou/?)?(\?.*)?$'

@@ -1,13 +1,19 @@
 import { transformSync } from "esbuild";
 import type { Redirect, Select, Site } from "../model.ts";
-import { intentionalRegister, intentionalResolve, intentionalRun } from "./runtime.js";
+import {
+  intentionalRegister,
+  intentionalResolve,
+  intentionalRun,
+  intentionalSingleVideo,
+} from "./runtime.js";
 
 export interface HostConfig {
   redirects: Redirect[];
   select: Select[];
+  singleVideo?: Site["spec"]["singleVideo"];
 }
 
-const RUNTIME = [intentionalResolve, intentionalRun].map(String).join("\n");
+const RUNTIME = [intentionalResolve, intentionalSingleVideo, intentionalRun].map(String).join("\n");
 
 const minify = (code: string) => transformSync(code, { minify: true, target: "es2020" }).code.trim();
 
@@ -19,8 +25,9 @@ export function hostConfigs(site: Site): Record<string, HostConfig> {
   for (const host of site.spec.hosts) {
     const redirects = (site.spec.redirects ?? []).filter((r) => appliesTo(host, r));
     const select = (site.spec.select ?? []).filter((s) => appliesTo(host, s));
-    if (redirects.length + select.length === 0) continue;
+    if (!site.spec.singleVideo && redirects.length + select.length === 0) continue;
     configs[host] = {
+      singleVideo: site.spec.singleVideo,
       redirects: redirects.map(({ from, to }) => ({ from, to })),
       select: select.map(({ when, click, selected }) => ({ when, click, selected })),
     };
@@ -59,6 +66,14 @@ export function ublockRules(site: Site): string[] {
     ...(site.spec.redirects ?? []).map((r, order) =>
       filter(r.hosts ?? site.spec.hosts, "redirect", [String(order), r.from, r.to]),
     ),
+    ...(site.spec.singleVideo
+      ? [
+          filter(site.spec.hosts, "single-video", [
+            site.spec.singleVideo.path,
+            site.spec.singleVideo.viewer ?? "*",
+          ]),
+        ]
+      : []),
     ...(site.spec.select ?? []).map((s) =>
       filter(s.hosts ?? site.spec.hosts, "select", [s.when, s.click, s.selected]),
     ),
@@ -88,6 +103,8 @@ export function ublockResources(): string {
     "// Load them in uBlock Origin with the advanced setting `userResourcesLocation`.",
     "",
     scriptlet("intentional-redirect", "redirect", ["order", "from", "to"]),
+    "",
+    scriptlet("intentional-single-video", "single-video", ["path", "viewer"]),
     "",
     scriptlet("intentional-select", "select", ["when", "click", "selected"]),
   ].join("\n")}\n`;

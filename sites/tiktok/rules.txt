@@ -18,9 +18,12 @@ www.tiktok.com##a[data-e2e="nav-short-drama"]
 ! --- A video opened by URL: the video and its comments, no queue of next videos ---
 ! The related list feeds the videos stacked under the opened one; the opened video is server-rendered.
 ||tiktok.com/api/related/item_list$xhr,1p
-www.tiktok.com###main-content-video_detail [data-e2e="recommend-list-item-container"]:not([data-scroll-index="0"])
-www.tiktok.com###main-content-video_detail [data-e2e="feed-navigation-prev"]
-www.tiktok.com###main-content-video_detail [data-e2e="feed-navigation-next"]
+! The mobile sharing page renders its recommendations outside the desktop detail column.
+www.tiktok.com##.layout-box:has(#video-card-normal) [data-e2e="recommend-list"]
+www.tiktok.com##.layout-box:has(#video-card-normal) [data-e2e="recommend-list-tab"]
+www.tiktok.com##:is(#main-content-video_detail, #main-content-homepage_follow) [data-e2e="recommend-list-item-container"]:not([data-scroll-index="0"]):is([data-scroll-index], [data-e2e="recommend-list-item-container"] ~ *)
+www.tiktok.com##:is(#main-content-video_detail, #main-content-homepage_follow) [data-e2e="feed-navigation-prev"]
+www.tiktok.com##:is(#main-content-video_detail, #main-content-homepage_follow) [data-e2e="feed-navigation-next"]
 www.tiktok.com###main-content-video_detail [data-testid="tux-web-tab-bar-container"]:has-text(/^\s*You may like\s*$/)
 
 ! --- Suggested accounts (Following page, profiles) ---

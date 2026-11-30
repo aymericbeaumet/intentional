@@ -5,7 +5,7 @@ fixtures:
   - { url: '^https://www\.facebook\.com/watch/?\?(.*&)?v=', file: video.html }
   - { url: '^https://www\.facebook\.com/[\w.]+/videos/', file: video.html }
   - { url: '^https://www\.facebook\.com/watch', file: watch.html }
-  - { url: '^https://www\.facebook\.com/reel/', file: reel.html }
+  - { url: '^https://(?:www|m)\.facebook\.com/reels?/', file: reel.html }
   - { url: '^https://www\.facebook\.com/gaming', file: gaming.html }
 
 redirects:
@@ -118,8 +118,12 @@ pages:
     expectUrl: https://www.facebook.com/?filter=all&sk=h_chr
   - name: a reel opened by URL plays without previous/next buttons
     url: https://www.facebook.com/reel/1670082768131967
-    visible: ['#reel-video', '#reel-author', '#reel-actions', '#reel-close']
+    visible: ['#reel-video', '#reel-author', '#reel-actions', '#reel-share', '#reel-close', '#reel-comments']
     hidden: ['#reel-prev', '#reel-next', '#reels-tab-link']
+  - name: a mobile shared reel keeps playback and comments
+    url: https://m.facebook.com/reel/1670082768131967/?ref=share
+    visible: ['#reel-video', '#reel-comments']
+    hidden: ['#reel-next']
   - name: the Reels tab redirects to Feeds
     url: https://www.facebook.com/reel/?s=bookmark
     expectUrl: https://www.facebook.com/?filter=all&sk=h_chr

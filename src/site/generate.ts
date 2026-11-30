@@ -1,8 +1,8 @@
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { PLATFORMS, type Setup, type Step } from "../../docs/install-guides.ts";
 import { BLOCKERS } from "../compile/build.ts";
 import type { SiteSpec, Target } from "../model.ts";
-import { PLATFORMS, type Setup, type Step } from "./platforms.ts";
 
 export interface Index {
   version: string;
@@ -27,9 +27,10 @@ function copyable(value: string): string {
 
 function renderStep(index: Index, step: Step): string {
   if (typeof step === "string") return `<li>${escapeHtml(step)}</li>`;
+  if ("href" in step) return `<li><a href="${escapeHtml(step.href)}">${escapeHtml(step.text)}</a></li>`;
   if ("subscribe" in step) {
     const target = step.subscribe;
-    return `<li>${escapeHtml(step.text)}<br><a class="button" href="${escapeHtml(subscribeHref(index, target))}">Subscribe with ${escapeHtml(BLOCKERS[target])}</a> <small>or copy the URL: ${copyable(listUrl(index, target))}</small></li>`;
+    return `<li>${escapeHtml(step.text)}<br><a class="button" href="${escapeHtml(subscribeHref(index, target))}">Subscribe with ${escapeHtml(BLOCKERS[target])}</a> <details><summary>Add the URL manually</summary><p>${target === "ublock" ? "Open the uBlock Origin dashboard → Filter lists → Import. Paste this URL and apply changes." : "Open AdGuard → Filters → Custom filters. Add this URL and enable Trusted."}</p>${copyable(listUrl(index, target))}</details></li>`;
   }
   if ("copy" in step) {
     const value =
@@ -66,105 +67,65 @@ function renderSite(index: Index, site: SiteSpec): string {
 </article>`;
 }
 
-/** The whole website as one static page. Pure, so tests can check it. */
+const docs = join(import.meta.dirname, "../../docs");
+const template = (name: string) => readFileSync(join(docs, name), "utf8");
+
 export function renderIndex(index: Index): string {
-  const platforms = PLATFORMS.map(
-    (p) => `<section id="${escapeHtml(p.id)}" class="platform">
-  <h3>${escapeHtml(p.name)} <small>${escapeHtml(p.devices)}</small></h3>
-  ${renderSetup(index, p.recommended)}
-  ${renderSetup(index, p.redirects)}
-  ${p.alternatives.length ? `<details><summary>Other options</summary>${p.alternatives.map((a) => renderSetup(index, a, "h5")).join("")}</details>` : ""}
-  ${p.notes?.length ? list(p.notes) : ""}
-</section>`,
-  ).join("\n");
-
-  const names = index.sites.map((s) => s.name).join(", ");
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Intentional: see what you came for</title>
-<meta name="description" content="Free filter lists that remove algorithmic feeds, Shorts and infinite scrolling from ${escapeHtml(names)}. Only what you chose stays.">
-<style>
-:root { color-scheme: light dark; --fg: #1d1d1f; --bg: #fbfbf8; --muted: #6b6b6b; --accent: #2f6f4f; --card: #fff; --line: #e3e3de; }
-@media (prefers-color-scheme: dark) { :root { --fg: #ececec; --bg: #141414; --muted: #a0a0a0; --accent: #7fc8a0; --card: #1d1d1d; --line: #2c2c2c; } }
-* { box-sizing: border-box; }
-body { margin: 0; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg); }
-main { max-width: 52rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
-h1 { font-size: 2.4rem; margin: 1rem 0 .25rem; } h1 + p { font-size: 1.25rem; color: var(--muted); margin-top: 0; }
-h2 { margin-top: 3rem; border-bottom: 1px solid var(--line); padding-bottom: .3rem; }
-h3 small, h4 small { color: var(--muted); font-weight: normal; font-size: .8em; }
-a { color: var(--accent); }
-.button { display: inline-block; margin: .35rem 0; padding: .45rem .9rem; border-radius: .5rem; background: var(--accent); color: var(--bg); text-decoration: none; font-weight: 600; }
-.copy { display: inline-flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
-code { font-size: .85em; background: var(--card); border: 1px solid var(--line); padding: .1rem .35rem; border-radius: .3rem; word-break: break-all; }
-button { font: inherit; font-size: .8rem; padding: .15rem .5rem; border: 1px solid var(--line); border-radius: .3rem; background: var(--card); color: var(--fg); cursor: pointer; }
-nav.platforms { display: flex; flex-wrap: wrap; gap: .5rem; }
-nav.platforms a { padding: .35rem .75rem; border: 1px solid var(--line); border-radius: 2rem; text-decoration: none; background: var(--card); }
-.platform, article { background: var(--card); border: 1px solid var(--line); border-radius: .75rem; padding: .25rem 1.25rem 1rem; margin: 1rem 0; }
-.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0 1.5rem; }
-details { margin-top: .5rem; } summary { cursor: pointer; color: var(--accent); }
-footer { margin-top: 4rem; color: var(--muted); font-size: .9rem; }
-</style>
-</head>
-<body>
-<main>
-<header>
-  <h1>Intentional</h1>
-  <p>See what you came for. Nothing else.</p>
-</header>
-
-<p>Social sites are built to keep you scrolling: a home feed picked by an algorithm, Shorts that play the next one before you decide, “recommended for you” everywhere. Intentional is a set of free filter lists for the ad blocker you already trust. It removes those surfaces and keeps what you chose:</p>
-<ul>
-  <li><strong>Kept:</strong> any video, post or reel you open by link; the people and channels you follow; search; your messages and notifications.</li>
-  <li><strong>Removed:</strong> algorithmic home feeds, For You, Explore and Trending, related videos, end screens, swiping to the next item, “who to follow”.</li>
-  <li><strong>Redirected:</strong> opening YouTube lands on your Subscriptions, a Short plays in the regular player, Instagram opens on Following.</li>
-</ul>
-<p>Covers ${escapeHtml(names)}.</p>
-
-<h2 id="install">Install</h2>
-<p>Choose your browser and subscribe to its filter list. Your blocker will fetch new rules from that URL when it refreshes.</p>
-<nav class="platforms">${PLATFORMS.map((p) => `<a href="#${escapeHtml(p.id)}">${escapeHtml(p.name)}</a>`).join("")}</nav>
-${platforms}
-
-<h2 id="apps">Leave the apps, keep the sites</h2>
-<p>Native apps are where the pull is strongest, and no blocker can reach inside them. The fix is to use the websites instead, with your blocker:</p>
-<ol>
-  <li><strong>Uninstall the apps</strong> (YouTube, Instagram, TikTok…). Links people send you then open in your browser, where the lists apply.</li>
-  <li><strong>Install the setup for your phone</strong> from the list above.</li>
-  <li><strong>Add the intentional views to your home screen</strong> (the links under each site below): open the link in your browser, then Share → Add to Home Screen.</li>
-  <li><strong>iPhone and iPad:</strong> when adding to the home screen, turn off “Open as Web App”. The icon then opens in Safari, where your blocker runs; web apps opened outside Safari may not run extensions.</li>
-  <li><strong>Android:</strong> add the shortcut from Firefox (or Brave), so it opens in the browser that filters.</li>
-</ol>
-<p>Optional: turn off the sites' push notifications, and use Screen Time or Digital Wellbeing to make reinstalling the apps take a deliberate step.</p>
-
-<h2 id="sites">What changes on each site</h2>
-<p>For a single site, import its list URL below into your blocker. The optional userscript runs on all the sites it supports, independently of these subscriptions.</p>
-${index.sites.map((s) => renderSite(index, s)).join("\n")}
-
-<footer>
-  <p>Version ${escapeHtml(index.version)} · <a href="https://github.com/aymericbeaumet/intentional">Source, issues and contributions</a> · MIT license</p>
-  <p>If a feed returns or a direct link stops working, <a href="https://github.com/aymericbeaumet/intentional/issues/new/choose">report the page and blocker</a>.</p>
-</footer>
-</main>
-<script>
-document.addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-copy]");
-  if (!button) return;
-  navigator.clipboard.writeText(button.dataset.copy).then(() => {
-    button.textContent = "Copied";
-    setTimeout(() => (button.textContent = "Copy"), 1500);
-  });
-});
-</script>
-</body>
-</html>
-`;
+  const options = [
+    '<option value="">Choose a browser</option>',
+    ...PLATFORMS.map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`),
+  ].join("");
+  const guides = PLATFORMS.map((p) => {
+    const included = p.id === "chromium" || p.id === "safari-mac";
+    const playback =
+      p.id === "brave-android"
+        ? '<p>Brave on Android supports the basic list. For Facebook swipe protection use <a href="#android">Firefox for Android</a>.</p>'
+        : included
+          ? "<p>Trusted mode includes the playback script.</p>"
+          : `<details open><summary>Enable playback protection for shared videos</summary>
+      <p>Complete this step to stop swiping to another video. Shared X videos open at their post and YouTube Shorts open in the regular player.</p>
+      ${renderSetup(index, p.redirects)}</details>`;
+    const extra = p.alternatives.length
+      ? `<a href="advanced.html#${p.id}">Other setups for this browser</a>`
+      : "";
+    return `<details class="platform" id="${p.id}" name="platform-guide"><summary>${escapeHtml(p.name)}</summary>
+      ${renderSetup(index, p.recommended, "h3")}${playback}
+      ${p.notes?.length ? list(p.notes) : ""}${extra}</details>`;
+  }).join("\n");
+  return template("index.html")
+    .replace("<!-- options -->", () => options)
+    .replace("<!-- guides -->", () => guides);
 }
 
+export function renderDirectory(index: Index): string {
+  return template("sites.html").replace(
+    "<!-- directory -->",
+    () =>
+      `<nav aria-label="Browse sites">${index.sites.map((site) => `<a href="#site-${escapeHtml(site.id)}">${escapeHtml(site.name)}</a>`).join(" ")}</nav>` +
+      index.sites.map((site) => renderSite(index, site)).join("\n"),
+  );
+}
+
+/** Assemble the Pages artifact. Keep the original subscription paths working. */
 export function generateSite(dist: string): void {
   const index = JSON.parse(readFileSync(join(dist, "index.json"), "utf8")) as Index;
-  writeFileSync(join(dist, "index.html"), renderIndex(index));
-  console.log(`wrote dist/index.html (${index.sites.length} sites, ${PLATFORMS.length} platforms)`);
+  const output = join(dirname(dist), "public");
+  rmSync(output, { recursive: true, force: true });
+  mkdirSync(output, { recursive: true });
+  cpSync(docs, output, { recursive: true, filter: (source) => !source.endsWith(".ts") });
+  cpSync(dist, output, { recursive: true });
+  cpSync(dist, join(output, "dist"), { recursive: true });
+  writeFileSync(join(output, "index.html"), renderIndex(index));
+  writeFileSync(join(output, "sites.html"), renderDirectory(index));
+  const alternatives = PLATFORMS.filter((p) => p.alternatives.length)
+    .map(
+      (p) =>
+        `<section id="${p.id}"><h2>${escapeHtml(p.name)}</h2>${p.alternatives.map((setup) => renderSetup(index, setup, "h3")).join("")}</section>`,
+    )
+    .join("\n");
+  writeFileSync(
+    join(output, "advanced.html"),
+    template("advanced.html").replace("<!-- alternatives -->", () => alternatives),
+  );
+  console.log(`built public/ with install guides, ${index.sites.length} sites and the downloadable lists`);
 }

@@ -2,7 +2,7 @@
 id: facebook
 name: Facebook
 domains: [facebook.com]
-hosts: [www.facebook.com]
+hosts: [www.facebook.com, m.facebook.com]
 
 intentional:
   - label: Feeds (friends, groups and Pages you follow, newest first)
@@ -27,16 +27,23 @@ policy:
     - The Video, Reels and Gaming buttons
   limitations:
     - Suggested posts that carry no link to Friends or Groups discovery are recognised by their English "Suggested for you" label. In other languages they stay in the feed.
-    - The reel player still moves to the next reel when you scroll or press the arrow keys; only its previous/next buttons are hidden.
-    - The mobile site (m.facebook.com) isn't covered. Its markup is different, and Facebook reportedly sends Feeds links back to the algorithmic home there.
+    - Stopping wheel, swipe and arrow-key navigation on a shared reel requires the optional playback script (or the trusted AdGuard list). A basic list only hides the player’s navigation buttons.
+    - On m.facebook.com the playback script covers shared reels. Feed redirects and other feed rules target www.facebook.com.
     - Without redirects (Brave, uBO Lite, AdGuard without Trusted), the home page stays reachable but its posts are hidden; Video, Gaming and the Reels tab stay reachable by URL, without their buttons. AdGuard may only re-check the URL-based home rule when the page reloads, so reload after opening Feeds in the app.
+
+singleVideo:
+  path: '^/reels?/[0-9]+/?$'
 
 redirects:
   - from: '^/(?:home\.php)?(?:\?(?!(?:.*&)?sk=h_chr(?:&|$)).*)?$'
+    hosts: [www.facebook.com]
     to: /?filter=all&sk=h_chr
   - from: '^/watch(?:/(?:live|shows|topic))?/?(?:\?(?!(?:.*&)?v=).*)?$'
+    hosts: [www.facebook.com]
     to: /?filter=all&sk=h_chr
   - from: '^/reels?/?(?:\?.*)?$'
+    hosts: [www.facebook.com]
     to: /?filter=all&sk=h_chr
   - from: '^/gaming(?:/?|/(?:feed|video|browse|live)(?:/.*)?)(?:\?.*)?$'
+    hosts: [www.facebook.com]
     to: /?filter=all&sk=h_chr

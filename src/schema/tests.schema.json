@@ -102,6 +102,8 @@
           "name": { "type": "string" },
           "url": { "$ref": "#/$defs/url" },
           "login": { "type": "boolean", "default": false },
+          "mobile": { "type": "boolean", "default": false },
+          "visible": { "$ref": "#/$defs/selectors" },
           "cookies": {
             "description": "Cookies set before loading, e.g. to get past a consent wall.",
             "type": "array",

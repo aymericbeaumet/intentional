@@ -65,6 +65,16 @@
         }
       }
     },
+    "singleVideo": {
+      "description": "Shared-video permalink. An optional viewer selector limits protection to a swipe player on that page.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^\\^" },
+        "viewer": { "type": "string", "minLength": 1 }
+      }
+    },
     "select": {
       "description": "Tabs to switch to when a page has no dedicated URL for its intentional view.",
       "type": "array",

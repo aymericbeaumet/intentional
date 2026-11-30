@@ -1,3 +1,27 @@
 [tools]
-node = "26.0.0"
+node = "26.13.1"
+npm = "12.2.3"
 actionlint = "1.7.12"
+shellcheck = "0.11.0"
+gh = "2.106.0"
+
+[tasks.deps]
+description = "Install the locked npm dependencies"
+env.PUPPETEER_SKIP_DOWNLOAD = "true"
+run = "npm ci"
+
+[tasks.browsers]
+description = "Install the pinned browser builds used by the tests"
+run = "npm run browsers"
+
+[tasks.setup]
+description = "Install development dependencies and browsers"
+run = [{ task = "deps" }, { task = "browsers" }]
+
+[tasks.check]
+description = "Lint workflows and rules, typecheck, and run the fixture suite"
+run = ["actionlint", "npm run lint", "npm run typecheck", "npm test", "npm run test:browser"]
+
+[tasks.site]
+description = "Build lists in dist/ and the public website in public/"
+run = ["npm run build", "npm run site"]

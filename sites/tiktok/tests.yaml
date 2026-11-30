@@ -1,9 +1,11 @@
 # yaml-language-server: $schema=../../src/schema/tests.schema.json
 fixtures:
+  - { url: '^https://www\.tiktok\.com/@tiktok/video/7106594312292453675', file: mobile-video.html }
   - { url: '^https://www\.tiktok\.com/(foryou/?)?(\?.*)?$', file: foryou.html }
   - { url: '^https://www\.tiktok\.com/explore', file: explore.html }
   - { url: '^https://www\.tiktok\.com/following', file: following.html }
-  - { url: '^https://www\.tiktok\.com/@[^/]+/(video|photo)/', file: video.html }
+  - { url: '^https://www\.tiktok\.com/@[^/]+/video/', file: video.html }
+  - { url: '^https://www\.tiktok\.com/@[^/]+/photo/', file: photo.html }
   - { url: '^https://www\.tiktok\.com/@[^/?]+/?(\?.*)?$', file: profile.html }
   - { url: '^https://www\.tiktok\.com/live', file: live.html }
   - { url: '^https://www\.tiktok\.com/shortdrama', file: shortdrama.html }
@@ -103,6 +105,10 @@ redirects:
   - { url: 'https://www.tiktok.com/messages', expect: null }
 
 pages:
+  - name: mobile shared video keeps its actions and removes the recommendation list
+    url: https://www.tiktok.com/@tiktok/video/7106594312292453675
+    visible: ['#opened-video', '#like', '#comments', '#share']
+    hidden: ['#related-tab', '#related-videos']
   - name: For You and its navigation entries are hidden
     url: https://www.tiktok.com/
     hidden: ['#main-content-homepage_hot', '#nav-foryou', '#nav-explore', '#nav-live', '#nav-short-drama']
@@ -124,14 +130,14 @@ pages:
   - name: Following keeps followed videos and drops suggested accounts
     url: https://www.tiktok.com/following
     visible: ['#main-content-homepage_follow', '#following-item', '#nav-following']
-    hidden: ['#suggested-card']
+    hidden: ['#suggested-card', '#next-followed', '#prev-followed', '#next-button']
   - name: a video opened by URL plays with its comments, nothing queued after it
     url: https://www.tiktok.com/@someone/video/7000000000000000001
     visible: ['#opened-video', '#video-desc', '#tab-comments', '#comments']
     hidden: ['#one-column-item-1', '#nav-prev', '#nav-next', '#tab-you-may-like']
   - name: a photo post opened by URL is shown alone
     url: https://www.tiktok.com/@someone/photo/7000000000000000004
-    visible: ['#opened-video', '#comments']
+    visible: ['#photo', '#second-slide', '#comments']
     hidden: ['#one-column-item-1', '#nav-next']
   - name: profiles keep their videos and drop suggested accounts
     url: https://www.tiktok.com/@someone
@@ -168,6 +174,12 @@ pages:
     expectUrl: https://www.tiktok.com/following
 
 live:
+  - name: the phone sharing layout keeps the video and comment button
+    url: https://www.tiktok.com/@tiktok/video/7106594312292453675
+    mobile: true
+    exists: ['#video-card-normal video', '[data-e2e="recommend-list-tab"]']
+    visible: ['#video-card-normal video', '[data-e2e="play-side-comment"]']
+    hidden: ['[data-e2e="recommend-list-tab"]', '[data-e2e="recommend-list"]']
   - name: video page structure our rules rely on
     url: https://www.tiktok.com/@tiktok/video/7106594312292453675
     exists:

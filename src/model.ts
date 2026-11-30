@@ -26,6 +26,7 @@ export interface SiteSpec {
   policy: { allowed: string[]; blocked: string[]; limitations?: string[] };
   redirects?: Redirect[];
   select?: Select[];
+  singleVideo?: { path: string; viewer?: string };
 }
 
 export type RequestKind =
@@ -61,6 +62,8 @@ export interface LiveCase {
   name: string;
   url: string;
   login?: boolean;
+  mobile?: boolean;
+  visible?: string[];
   cookies?: { name: string; value: string; domain: string }[];
   exists?: string[];
   hidden?: string[];

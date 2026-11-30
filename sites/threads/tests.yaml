@@ -44,7 +44,7 @@ pages:
     expectUrl: https://www.threads.com/following
   - name: a post opened by URL keeps its replies
     url: https://www.threads.com/@someone/post/DDDDDDDDDDD
-    visible: ['#post-body', '#post', '#reply']
+    visible: ['#post-body', '#post', '#reply', '#thread-reply', '#thread-share']
   - name: profiles stay visible
     url: https://www.threads.com/@someone
     visible: ['#profile-body', '#profile-post', '#profile-tab-threads', '#profile-tab-replies']

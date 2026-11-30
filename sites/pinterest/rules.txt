@@ -13,7 +13,8 @@ pinterest.com##[data-test-id="shopping-tab"]
 
 ! --- A pin opened by URL: the pin, no "More to explore" ---
 ! The opened pin can be the first item of the related grid itself, so only the other grid items go.
-pinterest.com##[data-test-id="relatedPins"] [data-grid-item]:not(:has([data-test-id="CloseupMainPin"]))
+pinterest.com##[data-test-id="relatedPins"] [data-grid-item]:not([data-test-id="CloseupMainPin"], [data-test-id="CloseupMainPin"] *):not(:has([data-test-id="CloseupMainPin"]))
+pinterest.com##[data-test-id="related-pins-without-drawer"]:not(:has([data-test-id="CloseupMainPin"]))
 pinterest.com##[data-test-id="related-pins-title"]
 pinterest.com##[data-test-id="floating-more-like-this-button"]
 pinterest.com##[data-test-id="pin-metadata-drawer-related-interests-section"]

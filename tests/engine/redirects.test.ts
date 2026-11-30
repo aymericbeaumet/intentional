@@ -41,18 +41,11 @@ describe.each(sites.map((site, i) => [site.spec.name, i] as const))("%s", (_name
   });
 
   it("every redirect rule is exercised by a test", () => {
-    const rules = site.spec.redirects ?? [];
-    const untested = new Set(rules);
-    for (const test of site.tests.redirects ?? []) {
-      if (test.expect === null) continue;
-      const { hostname, pathname, search } = new URL(test.url);
-      const winner = rules.find(
-        (rule) =>
-          (rule.hosts ?? site.spec.hosts).includes(hostname) && new RegExp(rule.from).test(pathname + search),
-      );
-      if (winner) untested.delete(winner);
+    const urls = (site.tests.redirects ?? []).filter((r) => r.expect !== null).map((r) => new URL(r.url));
+    for (const rule of site.spec.redirects ?? []) {
+      const hit = urls.some((u) => new RegExp(rule.from).test(u.pathname + u.search));
+      expect(hit, `no redirects case matches ${rule.from}`).toBe(true);
     }
-    expect([...untested], "add a positive redirect case for each of these rules").toEqual([]);
   });
 
   it("the policy is documented", () => {

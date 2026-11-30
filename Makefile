@@ -1,12 +1,13 @@
 .PHONY: check install browsers build lint typecheck test test-browser live site new-site capture format clean
 
-check: lint typecheck test test-browser
+check:
+	mise run check
 
 install:
-	npm ci
+	mise run deps
 
 browsers:
-	npm run browsers
+	mise run browsers
 
 build:
 	npm run build
@@ -39,4 +40,4 @@ format:
 	npm run format
 
 clean:
-	rm -rf dist coverage
+	rm -rf dist public coverage

@@ -4,7 +4,7 @@
 // Cases with `login: true` run only when .auth/<site>.json exists
 // (`npm run capture -- login <site>`).
 import { resolve } from "node:path";
-import type { Browser, Page } from "puppeteer";
+import { type Browser, KnownDevices, type Page } from "puppeteer";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readCookies } from "../../src/capture.ts";
 import { build } from "../../src/compile/build.ts";
@@ -55,7 +55,13 @@ afterAll(async () => {
 
 async function open(browser: Browser, site: Site, c: LiveCase): Promise<Page> {
   const page = await browser.newPage();
-  await page.setViewport({ width: 1366, height: 900 });
+  if (c.mobile) {
+    const { userAgent, viewport } = KnownDevices["iPhone 17 Pro"];
+    await page.setUserAgent(userAgent);
+    await page.setViewport({ width: viewport.width, height: viewport.height });
+  } else {
+    await page.setViewport({ width: 1366, height: 900 });
+  }
   if (c.login) await browser.setCookie(...readCookies(site.spec.id));
   if (c.cookies) await browser.setCookie(...c.cookies.map((k) => ({ ...k, path: "/" })));
   await page.goto(c.url, { waitUntil: "networkidle2", timeout: 60_000 }).catch(() => {});
@@ -118,7 +124,7 @@ describe.each(sites)("$spec.name", (site) => {
         }
       });
 
-      it.runIf((c.hidden ?? []).length > 0 || Boolean(c.expectUrl))(
+      it.runIf(Boolean(c.hidden?.length || c.visible?.length || c.expectUrl))(
         "the list works on the live page",
         async (ctx) => {
           const page = await open(blocked, site, c);
@@ -130,6 +136,11 @@ describe.each(sites)("$spec.name", (site) => {
               .filter((r) => r.visible > 0)
               .map((r) => r.selector);
             expect(shown, "still visible").toEqual([]);
+            const missing = (await counts(page, c.visible ?? [])).filter((r) => r.visible === 0);
+            expect(
+              missing.map((r) => r.selector),
+              "opened item or controls missing",
+            ).toEqual([]);
           } finally {
             await page.close();
           }

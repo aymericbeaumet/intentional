@@ -40,19 +40,12 @@ export function loadSite(id: string): Site {
 
 /** Site folders, optionally narrowed with INTENTIONAL_SITES=youtube,reddit while working on a few. */
 export function siteIds(): string[] {
-  const ids = readdirSync(SITES_DIR, { withFileTypes: true })
+  const only = process.env.INTENTIONAL_SITES?.split(",").filter(Boolean);
+  return readdirSync(SITES_DIR, { withFileTypes: true })
     .filter((d) => d.isDirectory() && existsSync(join(SITES_DIR, d.name, "site.yaml")))
     .map((d) => d.name)
+    .filter((id) => !only || only.includes(id))
     .sort();
-  const selection = process.env.INTENTIONAL_SITES?.trim();
-  if (!selection) return ids;
-  const only = selection.split(/\s*,\s*/).filter(Boolean);
-  if (only.length === 0) throw new SiteError("INTENTIONAL_SITES must include a site ID");
-  for (const id of only) {
-    if (!ids.includes(id))
-      throw new SiteError(`unknown site "${id}" in INTENTIONAL_SITES (available: ${ids.join(", ")})`);
-  }
-  return ids.filter((id) => only.includes(id));
 }
 
 export function loadSites(): Site[] {

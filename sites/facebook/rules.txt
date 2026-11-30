@@ -17,7 +17,10 @@ www.facebook.com##div[aria-posinset]:has(div[data-type="hscroll-child"] a[href*=
 www.facebook.com##div:has(> div > div[role="region"] div[data-type="hscroll-child"] a[href*="/reel/"])
 
 ! --- Reel player: the opened reel plays, without its previous/next card buttons ---
-www.facebook.com##div:has(> div [data-pagelet="Reels"]) > div[role="button"]
+! In the three-child layout the two outer buttons are navigation in every language.
+www.facebook.com,m.facebook.com##div:has(> [role="button"]:first-child + div:nth-last-child(2) [data-pagelet="Reels"]) > [role="button"]:is(:first-child, :last-child)
+! If more actions share that row, only hide buttons explicitly labelled as card navigation.
+www.facebook.com,m.facebook.com##div:has(> div [data-pagelet="Reels"]) > div[role="button"]:is([aria-label="Previous Card"], [aria-label="Next Card"])
 
 ! --- Entry points: Video home and its Live, Shows and Explore tabs (a video link keeps working) ---
 www.facebook.com##a:is([href="/watch/"],[href^="/watch/?"],[href^="/watch/live/"],[href^="/watch/shows/"],[href^="/watch/topic/"],[href="https://www.facebook.com/watch/"],[href^="https://www.facebook.com/watch/?"]):not([href*="?v="],[href*="&v="])

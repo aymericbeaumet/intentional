@@ -29,6 +29,7 @@ www.reddit.com##aside.right-rail-popular-communities
 
 ! --- Next to a post: related posts, "People also ask about", video end screens ---
 www.reddit.com##aside:has(> pdp-right-rail)
+www.reddit.com###mosaic-pdp-feed [id$="_related"]:has(reddit-pdp-right-rail-post)
 www.reddit.com###answers-suggested-queries-pdp
 www.reddit.com##shreddit-player [slot="recommendation-overlay"]
 

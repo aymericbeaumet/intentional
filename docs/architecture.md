@@ -5,7 +5,7 @@ sites/<id>/site.yaml ──┐                      ┌─ dist/ublock/{intentio
 sites/<id>/rules.txt ──┼─ src/compile ────────┼─ dist/adguard/{intentional,<id>}.txt
                        │  (validate, resolve  ├─ dist/brave/{intentional,<id>}.txt
 src/redirect/runtime ──┘   !#if, convert)     ├─ dist/userscript/intentional.user.js
-                                              ├─ dist/index.json ── src/site ── dist/index.html
+                                              ├─ dist/index.json + docs/ ── src/site ── public/
                                               └─ (all published to GitHub Pages)
 ```
 
@@ -19,7 +19,7 @@ src/redirect/runtime ──┘   !#if, convert)     ├─ dist/userscript/inten
 | `src/compile/build.ts`      | Assembles every output file with headers (pure; `writeDist` does the I/O)           |
 | `src/redirect/runtime.js`   | The redirect runtime, serialized into lists (self-contained functions)              |
 | `src/redirect/emit.ts`      | Emits the runtime as uBO scriptlets, an AdGuard `#%#` rule, and a userscript        |
-| `src/site/`                 | The website: install guides (`platforms.ts`) and the generator                      |
+| `src/site/`                 | Builds the website from `docs/*.html` and `docs/install-guides.ts`                  |
 | `src/capture.ts`            | Fixture capture and login for local live runs                                       |
 | `tests/`                    | Unit, engine, browser and live tests ([testing.md](testing.md))                     |
 
@@ -36,8 +36,8 @@ src/redirect/runtime ──┘   !#if, convert)     ├─ dist/userscript/inten
 
 In the repository settings, select **Pages → Build and deployment → Source → GitHub Actions**.
 The checked-in [release workflow](../.github/workflows/release.yml) runs on pushes
-to `main`. After CI passes, it builds the lists and install guide into `dist/`
-and publishes them together at [the project site](https://aymericbeaumet.github.io/intentional/).
+to `main`. After CI passes, it builds subscriptions in `dist/` and assembles `public/` from `docs/` and those subscriptions.
+Pages serves both the original subscription paths and a `/dist/` copy of the build. It publishes them together at [the project site](https://aymericbeaumet.github.io/intentional/).
 Every list carries a version derived from Conventional Commits. Before publishing
 the [release assets](https://github.com/aymericbeaumet/intentional/releases), the workflow
 downloads all three combined lists and both redirect resources from Pages and

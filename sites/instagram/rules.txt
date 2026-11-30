@@ -20,5 +20,8 @@ www.instagram.com##div:has(> div > a[href$="/related_profiles/"])
 www.instagram.com##:matches-path(/^\/explore\/?(?:\?.*)?$/) main a:is([href*="/p/"],[href*="/reel/"])
 
 ! --- Reels feed, when redirects are off: the opened reel plays, the next ones and the up/down buttons are gone ---
-www.instagram.com##main > div[role="toolbar"]
-www.instagram.com##main:has(> div[role="toolbar"]) > div:first-child > div:nth-child(n+2)
+www.instagram.com##:matches-path(/^\/(?:[\w.]+\/)?reels?(?:\/|$)/) main:has(> div[aria-busy][tabindex] video) > div[role="toolbar"]
+www.instagram.com##:matches-path(/^\/(?:[\w.]+\/)?reels?(?:\/|$)/) main:has(> div[role="toolbar"]) > div[aria-busy][tabindex] > div:not([role="dialog"], [role="complementary"]):has(video) ~ div:not([role="dialog"], [role="complementary"]):has(video)
+
+! The phone viewer stacks transformed cards below its header and has no toolbar.
+www.instagram.com##:matches-path(/^\/(?:[\w.]+\/)?reels?\/[\w-]+\/?(?:\?|$)/) header + div > div:has(> div[style*="transform-origin"] video):style(overflow-y: clip !important)
