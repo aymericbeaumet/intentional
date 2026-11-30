@@ -1,8 +1,9 @@
 [tools]
 node = "26.13.1"
+npm = "12.2.3"
 actionlint = "1.7.12"
 shellcheck = "0.11.0"
-gh = "2.105.0"
+gh = "2.106.0"
 
 [tasks.deps]
 description = "Install the locked npm dependencies"
