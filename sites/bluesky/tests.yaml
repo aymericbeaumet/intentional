@@ -91,7 +91,7 @@ pages:
     visible: ['#profile-header', '#profile-post', '#profile-post-2']
   - name: a post opened by URL keeps its replies
     url: https://bsky.app/profile/someone.test/post/3aaaaaaaaaaaa
-    visible: ['#thread-post', '#thread-reply']
+    visible: ['#thread-post', '#thread-reply', '#reply', '#repost', '#like', '#share']
 
 live:
   - name: home screen structure our rules rely on

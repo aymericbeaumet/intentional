@@ -17,9 +17,8 @@ except the one-time downloads (browsers, the pinned uBO release).
 - Every network rule must block at least one `network` case.
 - Every cosmetic rule must match an element in at least one fixture page
   (measured in the AdGuard legs).
-- Every redirect must be the first matching rule for at least one positive
-  `redirects` case on a host where it runs. Every intentional view and every
-  redirect target must stay where it is.
+- Every redirect must be exercised by a `redirects` case. Every intentional view,
+  and every redirect target, must stay where it is.
 
 ## Browser legs
 
@@ -42,6 +41,24 @@ How it's wired ([decision 0003](decisions/0003-test-harness.md)):
 - `checks.ts`: loads a case in a fresh tab, replays in-app navigation (a
   `pushState` plus a DOM change, like a real app), polls until the page
   matches or 5 seconds pass, then reports every difference.
+
+## Shared videos
+
+The browser cases open the shared URL and check the player, comments and queued cards.
+The playback-enabled legs also send wheel, arrow-key, touch and pointer events through
+the Facebook viewer at desktop and phone widths. A focused comment pane must still
+scroll, and the same inputs must work again after navigating away. Instagram exercises
+both the swipe layout and the ordinary single-post layout. TikTok exercises the shared
+video separately from Following.
+
+Use the phone version of a permalink when adding live checks. Set `mobile: true` to request
+the mobile site at phone width. Use `visible` for the opened item or an interaction and
+`hidden` for its recommendation shelf. Use `exists` when the unfiltered version reliably
+renders that shelf. A phone-sized browser check cannot verify a Home Screen installation.
+
+Fixtures contain no playable media. For an on-device check, play a shared video, confirm the
+playhead advances, open and scroll the comments, then swipe on the player and check
+that its video ID stays the same. On iPhone, repeat from the Home Screen icon.
 
 ## Fixtures
 

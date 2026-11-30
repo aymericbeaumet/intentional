@@ -5,6 +5,7 @@
   `INTENTIONAL_SITES=<id>`.
 - Every rule needs a test. For path or feed selectors, also test a similar profile, post or
   following feed that must stay visible.
+- For shared-video changes, exercise next-item gestures and comment scrolling. See `docs/testing.md`.
 - Rules are uBlock Origin syntax, scoped to the site's domains. Redirects live in `site.yaml`, never as
   hand-written `intentional-*` scriptlets or `$document` blocks on redirected pages.
 - Never copy rules from GPL lists (uAssets, AdGuard filters, EasyList); this project is MIT.

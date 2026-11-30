@@ -1,5 +1,7 @@
 # yaml-language-server: $schema=../../src/schema/tests.schema.json
 fixtures:
+  - { url: '^https://www\.twitch\.tv/[^/]+/clips?(/|$)', file: clip.html }
+  - { url: '^https://m\.twitch\.tv/(?:[^/]+/)?clip/', file: m-clip.html }
   - { url: '^https://www\.twitch\.tv/(\?.*)?$', file: home.html }
   - { url: '^https://www\.twitch\.tv/directory/following', file: following.html }
   - { url: '^https://www\.twitch\.tv/directory/category/', file: category.html }
@@ -37,6 +39,17 @@ redirects:
   - { url: 'https://m.twitch.tv/twitch/home', expect: null }
 
 pages:
+  - name: a shared clip keeps the player, share and chat replay without the popular clips shelf
+    url: https://www.twitch.tv/twitch/clip/SharedSlug
+    visible: ['#player', '#share', '#chat']
+    hidden: ['#clip-shelf']
+  - name: opening a channel's clip library keeps its cards
+    url: https://www.twitch.tv/twitch/clips
+    visible: ['#clip-shelf', '#clip-card']
+  - name: the mobile clip keeps its player and current clip details without the next clips
+    url: https://m.twitch.tv/clip/SharedSlug
+    visible: ['#player', '#current', '#share']
+    hidden: ['#next']
   - name: front page carousel, shelves and recommendation sections are hidden
     url: https://www.twitch.tv/
     hidden: ['#carousel', '#front-page-main-content', '#browse-link', '#recommended-section']
@@ -97,6 +110,12 @@ pages:
     hidden: ['#m-tab-live', '#m-nav-browse']
 
 live:
+  - name: a shared mobile clip keeps its player without a list of other clips
+    url: https://m.twitch.tv/clip/TenuousRealNeanderthalPipeHype-1ehaccSNSP-TZEpK
+    mobile: true
+    exists: ['[class*="secondaryContent--"] > div:has(> a[href*="/clip/"]) ~ div:has(> a[href*="/clip/"])']
+    visible: ['video']
+    hidden: ['[class*="secondaryContent--"] > div:has(> a[href*="/clip/"]) ~ div:has(> a[href*="/clip/"])']
   - name: side navigation structure our rules rely on
     url: https://www.twitch.tv/twitch
     exists:

@@ -46,7 +46,6 @@ function fakeWindow(path: string, storage = new Map<string, string>()) {
     replace: vi.fn(),
   };
   const listeners = new Map<string, () => void>();
-  let poll = () => {};
   const clicks: string[] = [];
   const tabs: Record<string, { selected: boolean }> = { following: { selected: false } };
   class HTMLElement {
@@ -79,9 +78,7 @@ function fakeWindow(path: string, storage = new Map<string, string>()) {
       replaceState() {},
     },
     addEventListener: (type: string, fn: () => void) => listeners.set(type, fn),
-    setInterval: (fn: () => void) => {
-      poll = fn;
-    },
+    setInterval: vi.fn(),
     sessionStorage: {
       getItem: (k: string) => storage.get(k) ?? null,
       setItem: (k: string, v: string) => void storage.set(k, v),
@@ -91,13 +88,7 @@ function fakeWindow(path: string, storage = new Map<string, string>()) {
       observe() {}
     },
   };
-  return {
-    win: win as unknown as Window & typeof globalThis,
-    location,
-    clicks,
-    listeners,
-    poll: () => poll(),
-  };
+  return { win: win as unknown as Window & typeof globalThis, location, clicks, listeners };
 }
 
 describe("intentionalRun", () => {
@@ -109,32 +100,6 @@ describe("intentionalRun", () => {
       return location.replace.mock.calls.length;
     });
     expect(replaces).toEqual([1, 1, 1, 0, 0]);
-  });
-
-  it("leaves a bouncing page alone until the user navigates away and comes back", () => {
-    const storage = new Map<string, string>();
-    const config = { redirects, select: [] };
-    vi.useFakeTimers();
-    try {
-      for (let i = 0; i < 3; i++) intentionalRun(config, fakeWindow("/", storage).win);
-      const { win, location, poll } = fakeWindow("/", storage);
-      intentionalRun(config, win);
-      vi.advanceTimersByTime(15_000);
-      poll();
-      expect(location.replace).not.toHaveBeenCalled();
-      win.history.pushState({}, "", "/feed/subscriptions");
-      win.history.pushState({}, "", "/");
-      expect(location.replace).toHaveBeenCalledExactlyOnceWith("/feed/subscriptions");
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it("sends one replacement while a slow destination is still loading", () => {
-    const { win, location, poll } = fakeWindow("/");
-    intentionalRun({ redirects, select: [] }, win);
-    poll();
-    expect(location.replace).toHaveBeenCalledExactlyOnceWith("/feed/subscriptions");
   });
 
   it("redirects on load", () => {

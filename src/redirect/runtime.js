@@ -7,7 +7,7 @@
 /**
  * @typedef {{ from: string, to: string }} Redirect
  * @typedef {{ when: string, click: string, selected: string }} Select
- * @typedef {{ redirects: Redirect[], select: Select[] }} HostConfig
+ * @typedef {{ redirects: Redirect[], select: Select[], singleVideo?: {path: string, viewer?: string} }} HostConfig
  */
 
 /**
@@ -27,16 +27,174 @@ export function intentionalResolve(path, redirects) {
 }
 
 /**
+ * Keep vertical navigation in a reel viewer on the shared video. Comment panes
+ * retain native scrolling and text controls keep their own keyboard behavior.
+ * @param {{path: string, viewer?: string} | undefined} config
+ * @param {Window & typeof globalThis} win
+ */
+export function intentionalSingleVideo(config, win) {
+  const route = config && new RegExp(config.path);
+  /** @param {Element} el */
+  const findViewer = (el) => {
+    const doc = win.document;
+    if (route?.test(win.location.pathname)) {
+      const selector = config?.viewer;
+      if (!selector || selector === "*") return doc.body;
+      // Apps can leave an old viewer mounted and hidden after navigating away.
+      const viewer =
+        el.closest(selector) ||
+        Array.from(doc.querySelectorAll(selector)).find((node) => node.getClientRects().length > 0);
+      if (viewer) return viewer;
+    }
+    if (doc.fullscreenElement?.querySelector("video")) return doc.fullscreenElement;
+    // A site can open its vertical player in place, without changing the URL.
+    // Require a video in a snap-aligned card inside a vertically snapping scroller.
+    let card = false;
+    let node =
+      el === doc.body || el === doc.documentElement
+        ? doc.elementFromPoint(win.innerWidth / 2, win.innerHeight / 2)
+        : el;
+    for (; node; node = node.parentElement) {
+      const style = win.getComputedStyle(node);
+      if (
+        card &&
+        /^(y|block) (mandatory|proximity)$/.test(style.scrollSnapType) &&
+        node.scrollHeight > node.clientHeight
+      )
+        return node;
+      if (!card && style.scrollSnapAlign !== "none" && (node.matches("video") || node.querySelector("video")))
+        card = true;
+    }
+    return null;
+  };
+  const options = { capture: true, passive: false };
+  /** @param {Event} event */
+  const guard = (event) => {
+    const target = event.target;
+    const el = target instanceof win.Element ? target : win.document.body;
+    if (!el) return;
+    const viewer = findViewer(el);
+    // A shared photo post can use the same vertical viewer with only pictures.
+    // A whole-page fallback must still wait for a video before capturing input.
+    const player =
+      viewer?.querySelector("video") ??
+      (viewer && viewer !== win.document.body ? viewer.querySelector("img") : null);
+    if (!viewer || !player) return;
+    if (
+      el.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"]')
+    )
+      return;
+    // Let a pane scroll its comments, including with the keyboard. Keep the
+    // same input away from the site's document-level next-card handlers.
+    /** @type {Element | null} */
+    let pane = el;
+    for (; pane && pane !== win.document.body; pane = pane.parentElement) {
+      if (
+        pane.scrollHeight > pane.clientHeight &&
+        /^(auto|scroll)$/.test(win.getComputedStyle(pane).overflowY) &&
+        !pane.contains(player)
+      ) {
+        // The browser may chain unused scroll distance into the next card at
+        // either end of a short comment thread.
+        if (pane instanceof win.HTMLElement && win.getComputedStyle(pane).overscrollBehaviorY === "auto")
+          pane.style.overscrollBehaviorY = "contain";
+        event.stopImmediatePropagation();
+        return;
+      }
+    }
+    if (!viewer.contains(el) && el !== win.document.body && el !== win.document.documentElement) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+  win.addEventListener(
+    "wheel",
+    (e) => {
+      if (!e.ctrlKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) guard(e);
+    },
+    options,
+  );
+  win.addEventListener(
+    "keydown",
+    (e) => {
+      if (
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        ["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(e.key)
+      )
+        guard(e);
+    },
+    options,
+  );
+  /** @type {{x: number, y: number} | undefined} */
+  let start;
+  win.addEventListener(
+    "touchstart",
+    (e) => {
+      const point = e.touches[0];
+      start = point && e.touches.length === 1 ? { x: point.clientX, y: point.clientY } : undefined;
+    },
+    { capture: true, passive: true },
+  );
+  /** @param {TouchEvent} e */
+  const swipe = (e) => {
+    const point = e.changedTouches[0];
+    if (start && point && e.touches.length <= 1) {
+      const dy = Math.abs(point.clientY - start.y);
+      if (dy > 8 && dy > Math.abs(point.clientX - start.x)) guard(e);
+    }
+    if (e.type === "touchend") start = undefined;
+  };
+  win.addEventListener("touchmove", swipe, options);
+  win.addEventListener("touchend", swipe, options);
+  win.addEventListener(
+    "touchcancel",
+    () => {
+      start = undefined;
+    },
+    true,
+  );
+  // Some mobile players handle Pointer Events instead of Touch Events.
+  /** @type {{id: number, x: number, y: number} | undefined} */
+  let pointer;
+  win.addEventListener(
+    "pointerdown",
+    (e) => {
+      pointer =
+        e.pointerType === "touch" && e.isPrimary
+          ? { id: e.pointerId, x: e.clientX, y: e.clientY }
+          : undefined;
+    },
+    true,
+  );
+  /** @param {PointerEvent} e */
+  const drag = (e) => {
+    if (!pointer || pointer.id !== e.pointerId) return;
+    const dy = Math.abs(e.clientY - pointer.y);
+    if (dy > 8 && dy > Math.abs(e.clientX - pointer.x)) guard(e);
+    if (e.type === "pointerup") pointer = undefined;
+  };
+  win.addEventListener("pointermove", drag, options);
+  win.addEventListener("pointerup", drag, options);
+  win.addEventListener(
+    "pointercancel",
+    () => {
+      pointer = undefined;
+    },
+    true,
+  );
+}
+
+/**
  * Applies a host's config now and on every later in-app navigation.
  * @param {HostConfig} config
  * @param {Window & typeof globalThis} win
  */
 export function intentionalRun(config, win) {
+  intentionalSingleVideo(config.singleVideo, win);
   const doc = win.document;
   let lastClick = 0;
   let pending = false;
-  /** @type {string | null} */
-  let handledRedirectPath = null;
 
   /* If a site sends us back where we came from (e.g. it rewrites the target URL),
      stop after 3 redirects in 10 seconds instead of reloading forever. */
@@ -59,14 +217,11 @@ export function intentionalRun(config, win) {
   const check = () => {
     pending = false;
     const path = win.location.pathname + win.location.search;
-    if (path === handledRedirectPath) return;
     const to = intentionalResolve(path, config.redirects);
     if (to !== null) {
-      handledRedirectPath = path;
       if (allowRedirect()) win.location.replace(to);
       return;
     }
-    handledRedirectPath = null;
     for (const select of config.select) {
       if (!new RegExp(select.when).test(path) || doc.querySelector(select.selected)) continue;
       const tab = doc.querySelector(select.click);
@@ -120,6 +275,7 @@ export function intentionalRegister(kind, args, hosts) {
   if (kind === "redirect") {
     state.ordered.push([Number(args[0]), { from: args[1] ?? "", to: args[2] ?? "" }]);
   }
+  if (kind === "single-video") state.singleVideo = { path: args[0] ?? "", viewer: args[1] };
   if (kind === "select") {
     state.select.push({ when: args[0] ?? "", click: args[1] ?? "", selected: args[2] ?? "" });
   }

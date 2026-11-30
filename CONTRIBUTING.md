@@ -6,12 +6,12 @@ Thanks for helping people take their attention back. Before anything else, read
 ## Setup
 
 ```shell
-mise install          # node, pinned in mise.toml
-npm ci
-npm run browsers      # Chrome for Testing + Firefox for the browser tests
-make check            # lint, typecheck, unit, engine and browser tests
+mise run setup        # pinned tools, locked npm dependencies, Chrome for Testing and Firefox
+mise run check        # workflow and rule lint, typecheck, unit, engine and browser tests
 ```
 
+Node provides the pinned npm version. For individual npm commands, activate
+mise in your shell or prefix the command with `mise exec --`.
 The browser tests download the pinned uBlock Origin release on first run and
 check its SHA-256 against `tests/browser/ublock.json`.
 
@@ -28,7 +28,9 @@ Everything about a site lives in `sites/<id>/`:
 
 The compiler turns `rules.txt` and `site.yaml` into one list per blocker
 (uBlock Origin, AdGuard, Brave) plus a userscript. Run `npm run build` and look
-in `dist/`.
+in `dist/`. To build the website, run `mise run site` and open `public/index.html`.
+Edit the pages and installation steps in `docs/`. The release workflow publishes
+`public/`, which includes the guides and the generated subscriptions.
 
 Start a new site with `make new-site SITE=<id>`.
 
@@ -78,10 +80,7 @@ Every page case runs in five browser legs:
 
 Cases with `expectUrl` run where redirects are on. Cases on a URL that redirects
 run where they are off. Every other case runs everywhere and also asserts the
-page was _not_ redirected. Each case gets a fresh tab. All legs check the
-`visible` selectors, so a tab switch can assert that the chosen timeline is
-on screen even when the URL stays the same. The cosmetic legs also check
-`hidden` selectors.
+page was _not_ redirected. Each case gets a fresh tab.
 
 When something can't work on one blocker, say why in `site.yaml` `limitations`
 and add `skip` to the case: a blocker name (`adguard`) skips all its legs, a leg
@@ -91,8 +90,8 @@ Gotchas we hit:
 
 - AGLint rejects a selector list inside `:upward()`: write `:upward(:is(a, b))`.
 - Redirects match in `site.yaml` order, first match wins, on every blocker.
-- After three redirects in ten seconds in a tab, the runtime leaves the current
-  page alone until the URL changes or the user reloads it.
+- The loop guard stops redirecting after 3 redirects in 10 seconds in a tab, so
+  a site that rewrites our target back can't trap anyone in a reload loop.
 
 Useful while iterating:
 

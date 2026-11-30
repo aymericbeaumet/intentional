@@ -14,9 +14,14 @@
             </div>
           </nav>
         </div>
-        <section role="region" id="explore-trends">
+        <section role="region" aria-label="Compose a post" id="quote-composer">
+          <div aria-label="Quote composer"><header><button type="button" data-testid="tweetButton" id="quote-post">Post</button></header>
+          <div contenteditable="true" role="textbox" data-testid="tweetTextarea_0" id="quote-text">My comment</div>
+          <div data-testid="cellInnerDiv"><article data-testid="tweet" id="quote-original">The post being quoted</article></div></div>
+        </section>
+        <section role="region">
           <h1 role="heading">Explore</h1>
-          <div aria-label="Timeline: Explore"><div><div data-testid="cellInnerDiv"><div data-testid="trend">#Topic</div></div></div></div>
+          <div aria-label="Timeline: Explore" id="explore-trends"><div><div data-testid="cellInnerDiv"><div data-testid="trend">#Topic</div></div></div></div>
         </section>
       </div>
     </div>

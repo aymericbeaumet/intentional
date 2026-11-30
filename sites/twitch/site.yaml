@@ -18,6 +18,7 @@ policy:
   blocked:
     - The front page and its featured carousel (redirects to Following)
     - Browse, its Live Channels tab and the vertical hubs (Gaming, IRL, Music, Creative, Esports) (redirect to Following)
+    - Popular and suggested clips below a clip opened by URL, on the desktop and mobile sites
     - Recommended Channels, recommended collabs, popular channels, recommended categories and "Viewers Also Watch" in the side navigation
     - The "Recommended channels" shelf of the Following page
     - The Browse entry of the top navigation and the Live tab and Browse entry of the mobile site

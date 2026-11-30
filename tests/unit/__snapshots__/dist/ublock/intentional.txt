@@ -56,7 +56,10 @@ www.facebook.com##div[aria-posinset]:has(div[data-type="hscroll-child"] a[href*=
 www.facebook.com##div:has(> div > div[role="region"] div[data-type="hscroll-child"] a[href*="/reel/"])
 
 ! --- Reel player: the opened reel plays, without its previous/next card buttons ---
-www.facebook.com##div:has(> div [data-pagelet="Reels"]) > div[role="button"]
+! In the three-child layout the two outer buttons are navigation in every language.
+www.facebook.com,m.facebook.com##div:has(> [role="button"]:first-child + div:nth-last-child(2) [data-pagelet="Reels"]) > [role="button"]:is(:first-child, :last-child)
+! If more actions share that row, only hide buttons explicitly labelled as card navigation.
+www.facebook.com,m.facebook.com##div:has(> div [data-pagelet="Reels"]) > div[role="button"]:is([aria-label="Previous Card"], [aria-label="Next Card"])
 
 ! --- Entry points: Video home and its Live, Shows and Explore tabs (a video link keeps working) ---
 www.facebook.com##a:is([href="/watch/"],[href^="/watch/?"],[href^="/watch/live/"],[href^="/watch/shows/"],[href^="/watch/topic/"],[href="https://www.facebook.com/watch/"],[href^="https://www.facebook.com/watch/?"]):not([href*="?v="],[href*="&v="])
@@ -72,6 +75,7 @@ www.facebook.com##+js(intentional-redirect, 0, ^/(?:home\.php)?(?:\?(?!(?:.*&)?s
 www.facebook.com##+js(intentional-redirect, 1, ^/watch(?:/(?:live|shows|topic))?/?(?:\?(?!(?:.*&)?v=).*)?$, /?filter=all&sk=h_chr, www.facebook.com)
 www.facebook.com##+js(intentional-redirect, 2, ^/reels?/?(?:\?.*)?$, /?filter=all&sk=h_chr, www.facebook.com)
 www.facebook.com##+js(intentional-redirect, 3, ^/gaming(?:/?|/(?:feed|video|browse|live)(?:/.*)?)(?:\?.*)?$, /?filter=all&sk=h_chr, www.facebook.com)
+www.facebook.com,m.facebook.com##+js(intentional-single-video, ^/reels?/[0-9]+/?$, *, www.facebook.com|m.facebook.com)
 
 ! ===== Instagram =====
 ! Instagram: see site.yaml for the policy and tests.yaml for what each rule must do.
@@ -96,15 +100,20 @@ www.instagram.com##div:has(> div > a[href$="/related_profiles/"])
 www.instagram.com##:matches-path(/^\/explore\/?(?:\?.*)?$/) main a:is([href*="/p/"],[href*="/reel/"])
 
 ! --- Reels feed, when redirects are off: the opened reel plays, the next ones and the up/down buttons are gone ---
-www.instagram.com##main > div[role="toolbar"]
-www.instagram.com##main:has(> div[role="toolbar"]) > div:first-child > div:nth-child(n+2)
+www.instagram.com##:matches-path(/^\/(?:[\w.]+\/)?reels?(?:\/|$)/) main:has(> div[aria-busy][tabindex] video) > div[role="toolbar"]
+www.instagram.com##:matches-path(/^\/(?:[\w.]+\/)?reels?(?:\/|$)/) main:has(> div[role="toolbar"]) > div[aria-busy][tabindex] > div:not([role="dialog"], [role="complementary"]):has(video) ~ div:not([role="dialog"], [role="complementary"]):has(video)
+
+! The phone viewer stacks transformed cards below its header and has no toolbar.
+www.instagram.com##:matches-path(/^\/(?:[\w.]+\/)?reels?\/[\w-]+\/?(?:\?|$)/) header + div > div:has(> div[style*="transform-origin"] video):style(overflow-y: clip !important)
 
 ! Instagram: redirects to the intentional view
 www.instagram.com##+js(intentional-redirect, 0, ^/(?:\?(?!(?:.*&)?variant=(?:following|favorites)(?:&|$)).*)?$, /?variant=following, www.instagram.com)
 www.instagram.com##+js(intentional-redirect, 1, ^/explore(?:/(?:people/(?:suggested/)?)?)?(?:\?.*)?$, /?variant=following, www.instagram.com)
 www.instagram.com##+js(intentional-redirect, 2, ^/reels/?(?:\?.*)?$, /?variant=following, www.instagram.com)
-www.instagram.com##+js(intentional-redirect, 3, ^/reels/([A-Za-z0-9_-]+)/?(?:\?.*)?$, /reel/$1/, www.instagram.com)
-www.instagram.com##+js(intentional-redirect, 4, ^/popular/?(?:\?.*)?$, /?variant=following, www.instagram.com)
+www.instagram.com##+js(intentional-redirect, 3, ^/reels/([A-Za-z0-9_-]+)/?\?(?:[^&]*&)*comment_id=([0-9]+)(?:&|$), /reel/$1/?comment_id=$2, www.instagram.com)
+www.instagram.com##+js(intentional-redirect, 4, ^/reels/([A-Za-z0-9_-]+)/?(?:\?.*)?$, /reel/$1/, www.instagram.com)
+www.instagram.com##+js(intentional-redirect, 5, ^/popular/?(?:\?.*)?$, /?variant=following, www.instagram.com)
+www.instagram.com##+js(intentional-single-video, ^/(?:[\w.]+/)?reels?/[\w-]+/?$, main:has(> div[role="toolbar"]) > div[aria-busy][tabindex]:has(video)\, header + div > div:has(> div[style*="transform-origin"] video), www.instagram.com)
 
 ! ===== LinkedIn =====
 ! LinkedIn: see site.yaml for the policy and tests.yaml for what each rule must do.
@@ -112,7 +121,8 @@ www.instagram.com##+js(intentional-redirect, 4, ^/popular/?(?:\?.*)?$, /?variant
 ! --- Home feed: the feed root (/feed/, with or without a query) ---
 ! Redirects send it to Notifications; this is the fallback without redirects. Single posts
 ! (/feed/update/…) are another path. Links that highlight a post keep the feed so the post shows.
-www.linkedin.com##:matches-path(/^\/feed\/?(?:\?(?!(?:.*&)?highlightedUpdateUrns=urn(?::|%3[Aa])li(?::|%3[Aa])[A-Za-z]+(?::|%3[Aa])[0-9]+(?:&|,|%2[Cc]|$)).*)?$/) :is(main, aside)
+www.linkedin.com##:matches-path(/^\/feed\/?(\?(?!.*highlightedUpdateUrns).*)?$/) main
+www.linkedin.com##:matches-path(/^\/feed\/?(\?(?!.*highlightedUpdateUrns).*)?$/) aside
 
 ! --- Feed: no further pages load ---
 ! Lowercase on purpose: patterns match case-insensitively, and uBO reports them lowercased.
@@ -128,6 +138,8 @@ www.linkedin.com##li.global-nav__primary-item:has(a[href*="/feed/"])
 www.linkedin.com###feed-news-module
 www.linkedin.com##[data-view-name="feed-news-module"]
 www.linkedin.com##.feed-follows-module
+! Promoted posts beside a public permalink, outside the post and comment thread.
+www.linkedin.com##.right-rail .promoted-contents-card
 ! New layout: no stable hook. From the module's heading (a <p> there), up to the closest
 ! module of the rail (never past the rail itself).
 www.linkedin.com##aside p:has-text(/^\s*(LinkedIn News|Add to your feed)\s*$/):upward(aside [componentkey])
@@ -146,8 +158,8 @@ www.linkedin.com##aside div:has(> iframe[title="advertisement"])
 www.linkedin.com##section:has(> iframe[data-ad-banner])
 
 ! LinkedIn: redirects to the intentional view
-www.linkedin.com##+js(intentional-redirect, 0, ^/feed/?\?(?:.*&)?highlightedUpdateUrns=(urn(?::|%3[Aa])li(?::|%3[Aa])[A-Za-z]+(?::|%3[Aa])[0-9]+)(?:&|\,|%2[Cc]|$), /feed/update/$1/, www.linkedin.com)
-www.linkedin.com##+js(intentional-redirect, 1, ^/feed/?(?:\?.*)?$, /notifications/, www.linkedin.com)
+www.linkedin.com##+js(intentional-redirect, 0, ^/feed/?\?(?:.*&)?highlightedUpdateUrns=(urn(?::|%3A)li(?::|%3A)[A-Za-z]+(?::|%3A)[0-9]+), /feed/update/$1/, www.linkedin.com)
+www.linkedin.com##+js(intentional-redirect, 1, ^/feed/?(\?(?!(?:.*&)?highlightedUpdateUrns=urn(?::|%3A)li(?::|%3A)[A-Za-z]+(?::|%3A)[0-9]).*)?$, /notifications/, www.linkedin.com)
 
 ! ===== Pinterest =====
 ! Pinterest: see site.yaml for the policy and tests.yaml for what each rule must do.
@@ -165,7 +177,8 @@ pinterest.com##[data-test-id="shopping-tab"]
 
 ! --- A pin opened by URL: the pin, no "More to explore" ---
 ! The opened pin can be the first item of the related grid itself, so only the other grid items go.
-pinterest.com##[data-test-id="relatedPins"] [data-grid-item]:not(:has([data-test-id="CloseupMainPin"]))
+pinterest.com##[data-test-id="relatedPins"] [data-grid-item]:not([data-test-id="CloseupMainPin"], [data-test-id="CloseupMainPin"] *):not(:has([data-test-id="CloseupMainPin"]))
+pinterest.com##[data-test-id="related-pins-without-drawer"]:not(:has([data-test-id="CloseupMainPin"]))
 pinterest.com##[data-test-id="related-pins-title"]
 pinterest.com##[data-test-id="floating-more-like-this-button"]
 pinterest.com##[data-test-id="pin-metadata-drawer-related-interests-section"]
@@ -206,6 +219,7 @@ www.reddit.com##aside.right-rail-popular-communities
 
 ! --- Next to a post: related posts, "People also ask about", video end screens ---
 www.reddit.com##aside:has(> pdp-right-rail)
+www.reddit.com###mosaic-pdp-feed [id$="_related"]:has(reddit-pdp-right-rail-post)
 www.reddit.com###answers-suggested-queries-pdp
 www.reddit.com##shreddit-player [slot="recommendation-overlay"]
 
@@ -225,7 +239,7 @@ www.reddit.com##+js(intentional-redirect, 1, ^/(explore|news)(/|\?|$), /, www.re
 ! Each column has a header whose title links to the column's own page, then a
 ! sibling holding the column body (role="region"). Hide the body of the column
 ! titled /for_you, wherever it is shown (home page, or pinned next to others).
-www.threads.com##div:has(a[href="/for_you"][aria-label]) + div:has(> [role="region"])
+www.threads.com##div:not([role="region"] *):has(a[href="/for_you"][aria-label]) + div:has(> [role="region"])
 
 ! Threads: redirects to the intentional view
 www.threads.com##+js(intentional-redirect, 0, ^/(for_you/?)?(\?.*)?$, /following, www.threads.com)
@@ -251,9 +265,12 @@ www.tiktok.com##a[data-e2e="nav-short-drama"]
 ! --- A video opened by URL: the video and its comments, no queue of next videos ---
 ! The related list feeds the videos stacked under the opened one; the opened video is server-rendered.
 ||tiktok.com/api/related/item_list$xhr,1p
-www.tiktok.com###main-content-video_detail [data-e2e="recommend-list-item-container"]:not([data-scroll-index="0"])
-www.tiktok.com###main-content-video_detail [data-e2e="feed-navigation-prev"]
-www.tiktok.com###main-content-video_detail [data-e2e="feed-navigation-next"]
+! The mobile sharing page renders its recommendations outside the desktop detail column.
+www.tiktok.com##.layout-box:has(#video-card-normal) [data-e2e="recommend-list"]
+www.tiktok.com##.layout-box:has(#video-card-normal) [data-e2e="recommend-list-tab"]
+www.tiktok.com##:is(#main-content-video_detail, #main-content-homepage_follow) [data-e2e="recommend-list-item-container"]:not([data-scroll-index="0"]):is([data-scroll-index], [data-e2e="recommend-list-item-container"] ~ *)
+www.tiktok.com##:is(#main-content-video_detail, #main-content-homepage_follow) [data-e2e="feed-navigation-prev"]
+www.tiktok.com##:is(#main-content-video_detail, #main-content-homepage_follow) [data-e2e="feed-navigation-next"]
 www.tiktok.com###main-content-video_detail [data-testid="tux-web-tab-bar-container"]:has-text(/^\s*You may like\s*$/)
 
 ! --- Suggested accounts (Following page, profiles) ---
@@ -275,6 +292,7 @@ www.tiktok.com##+js(intentional-redirect, 0, ^/(foryou/?)?(\?.*)?$, /following, 
 www.tiktok.com##+js(intentional-redirect, 1, ^/explore/?(\?.*)?$, /following, www.tiktok.com)
 www.tiktok.com##+js(intentional-redirect, 2, ^/live/?(\?.*)?$, /live/following, www.tiktok.com)
 www.tiktok.com##+js(intentional-redirect, 3, ^/shortdrama/?(\?.*)?$, /following, www.tiktok.com)
+www.tiktok.com##+js(intentional-single-video, ^/(?:@[^/]+/(?:video|photo)/[0-9]+|following)/?$, #column-list-container\, .layout-box #video-card-normal, www.tiktok.com)
 
 ! ===== Twitch =====
 ! Twitch: see site.yaml for the policy and tests.yaml for what each rule must do.
@@ -303,6 +321,11 @@ m.twitch.tv##li[role="presentation"]:has(> a[role="tab"][href="/"])
 m.twitch.tv##a[href="/directory"]
 m.twitch.tv##:matches-path(/^\/(\?|$)/) #page-main-content-wrapper
 
+! --- Shared clip: remove the clip shelf, keep the channel's own Clips library ---
+www.twitch.tv##:matches-path(/^\/[^/]+\/clip\//) .channel-info-content div:has(> .tw-tower > [data-a-target^="clips-card-"])
+! Mobile puts the current clip's details first, then links to more clips.
+m.twitch.tv##:matches-path(/^\/(?:[^/]+\/)?clip\//) [class*="secondaryContent--"] > div:has(> a[href*="/clip/"]) ~ div:has(> a[href*="/clip/"])
+
 ! Twitch: redirects to the intentional view
 www.twitch.tv,m.twitch.tv##+js(intentional-redirect, 0, ^/(\?.*)?$, /directory/following, www.twitch.tv|m.twitch.tv)
 www.twitch.tv,m.twitch.tv##+js(intentional-redirect, 1, ^/directory/?(\?.*)?$, /directory/following, www.twitch.tv|m.twitch.tv)
@@ -313,20 +336,21 @@ www.twitch.tv,m.twitch.tv##+js(intentional-redirect, 2, ^/directory/(all|gaming|
 
 ! --- Home: the For you timeline ---
 ! The first Home tab links to /home. Native CSS releases the timeline as soon as
-! X changes aria-selected, including when switching tabs without re-rendering.
-x.com##main:has([role="tablist"] > div:first-child > [role="tab"][href="/home"][aria-selected="true"]) [data-testid="primaryColumn"] section
+! X changes aria-selected. Target the timeline list: the mobile quote composer
+! can occupy a separate section in the same column.
+x.com##main:has([role="tablist"] > div:first-child > [role="tab"][href="/home"][aria-selected="true"]) [data-testid="primaryColumn"] section[role="region"] > h1[role="heading"] ~ div[aria-label]:has([data-testid="cellInnerDiv"])
 x.com##[role="tablist"] > div:first-child:has(> [role="tab"][href="/home"])
 
 ! --- Who to follow modules in timelines ---
 ! A heading cell right before account cells, the account cells, the "Show more" cell.
 x.com##:matches-path(/^\/home\/?(\?|$)/) [data-testid="cellInnerDiv"]:has(h2):has(+ [data-testid="cellInnerDiv"] [data-testid="UserCell"])
 x.com##:matches-path(/^\/home\/?(\?|$)/) [data-testid="cellInnerDiv"]:has([data-testid="UserCell"])
-x.com##[data-testid="cellInnerDiv"]:has(a[href^="/i/connect_people"])
+x.com##[data-testid="cellInnerDiv"]:not(:has(article)):has(a[href^="/i/connect_people"])
 
 ! --- Post page: "Discover more" and every post after it ---
 ! Its heading is the only one followed by a description line (div[dir]).
-x.com##:matches-path(/\/status\/\d+/) [data-testid="cellInnerDiv"]:has(h2[role="heading"] + div[dir])
-x.com##:matches-path(/\/status\/\d+/) [data-testid="cellInnerDiv"]:has(h2[role="heading"] + div[dir]) ~ [data-testid="cellInnerDiv"]
+x.com##:matches-path(/\/status\/\d+/) [data-testid="cellInnerDiv"]:not(:has(article)):has(h2[role="heading"] + div[dir])
+x.com##:matches-path(/\/status\/\d+/) [data-testid="cellInnerDiv"]:not(:has(article)):has(h2[role="heading"] + div[dir]) ~ [data-testid="cellInnerDiv"]
 
 ! --- Sidebar: Who to follow, Relevant people, Trending, Today's News ---
 x.com##[data-testid="sidebarColumn"] aside[role="complementary"]:has([data-testid="UserCell"])
@@ -337,12 +361,23 @@ x.com##[data-testid="primaryColumn"] aside[role="complementary"]:has(a[href^="/i
 
 ! --- Explore, Trending, Who to follow pages (redirected when redirects are on) ---
 x.com##nav a[href="/explore"]
-x.com##:matches-path(/^\/(explore|i\/trends|i\/connect_people)\b/) [data-testid="primaryColumn"] section
+x.com##:matches-path(/^\/(explore|i\/trends|i\/connect_people)\b/) [data-testid="primaryColumn"] section[role="region"] > h1[role="heading"] ~ div[aria-label]:has([data-testid="cellInnerDiv"])
+
+! X seeds the opened post separately. These operations supply the surrounding videos.
+||x.com/*graphql/*/ImmersiveMedia^$xhr,1p
+||x.com/*graphql/*/ImmersiveProfile^$xhr,1p
+||x.com/*graphql/*/MediaTabVideoMixer^$xhr,1p
+! This is the vertical video scroller. The reply drawer has its own scroll container.
+x.com##[data-testid="vss-scroll-view"]:style(overflow: clip !important; scroll-snap-type: none !important)
 
 ! X: redirects to the intentional view
-x.com##+js(intentional-redirect, 0, ^/explore\b, /home, x.com)
-x.com##+js(intentional-redirect, 1, ^/i/trends\b, /home, x.com)
-x.com##+js(intentional-redirect, 2, ^/i/connect_people\b, /home, x.com)
+x.com##+js(intentional-redirect, 0, ^/(?:[A-Za-z0-9_]+|i/web)/status/[0-9]+/mediaViewer/?\?(?:[^&]*&)*currentTweet=([0-9]+)(?:&|$), /i/status/$1, x.com)
+x.com##+js(intentional-redirect, 1, ^/((?:[A-Za-z0-9_]+|i/web)/status/[0-9]+)/mediaViewer/?(?:\?.*)?$, /$1, x.com)
+x.com##+js(intentional-redirect, 2, ^/i/videos?/?(?:\?.*)?$, /home, x.com)
+x.com##+js(intentional-redirect, 3, ^/explore\b, /home, x.com)
+x.com##+js(intentional-redirect, 4, ^/i/trends\b, /home, x.com)
+x.com##+js(intentional-redirect, 5, ^/i/connect_people\b, /home, x.com)
+x.com##+js(intentional-single-video, ^/, [data-testid="vss-scroll-view"], x.com)
 x.com##+js(intentional-select, ^/home/?(\?|$), [role="tablist"] > div:nth-child(2) > [role="tab"], [role="tablist"] > div:not(:first-child) > [role="tab"][aria-selected="true"], x.com)
 
 ! ===== YouTube =====
@@ -381,8 +416,11 @@ m.youtube.com##ytm-rich-item-renderer:has(a[href^="/shorts/"])
 m.youtube.com##ytm-video-with-context-renderer:has(a[href^="/shorts/"])
 
 ! --- Shorts player: one Short, no next one ---
-! The sequence endpoint feeds the swipe-to-next queue; the opened Short itself still loads.
+! YouTube embeds the first queue in the page, then fetches later batches separately.
+www.youtube.com,m.youtube.com##+js(set-constant, ytInitialReelWatchSequenceResponse, undefined)
 ||youtube.com/youtubei/v1/reel/reel_watch_sequence$xhr,1p
+! Desktop can also scroll cards that were already rendered before the list applied.
+www.youtube.com##ytd-shorts #shorts-container:style(overflow: clip !important)
 www.youtube.com##ytd-shorts #navigation-button-up
 www.youtube.com##ytd-shorts #navigation-button-down
 
@@ -401,6 +439,7 @@ www.youtube.com##ytd-search ytd-horizontal-card-list-renderer
 
 ! YouTube: redirects to the intentional view
 www.youtube.com,m.youtube.com##+js(intentional-redirect, 0, ^/(\?.*)?$, /feed/subscriptions, www.youtube.com|m.youtube.com)
-www.youtube.com,m.youtube.com##+js(intentional-redirect, 1, ^/shorts/([A-Za-z0-9_-]+), /watch?v=$1, www.youtube.com|m.youtube.com)
-www.youtube.com,m.youtube.com##+js(intentional-redirect, 2, ^/feed/(explore|trending)\b, /feed/subscriptions, www.youtube.com|m.youtube.com)
-www.youtube.com,m.youtube.com##+js(intentional-redirect, 3, ^/gaming\b, /feed/subscriptions, www.youtube.com|m.youtube.com)
+www.youtube.com,m.youtube.com##+js(intentional-redirect, 1, ^/shorts/([A-Za-z0-9_-]+)/?\?(?:[^&]*&)*lc=([A-Za-z0-9_.-]+)(?:&|$), /watch?v=$1&lc=$2, www.youtube.com|m.youtube.com)
+www.youtube.com,m.youtube.com##+js(intentional-redirect, 2, ^/shorts/([A-Za-z0-9_-]+), /watch?v=$1, www.youtube.com|m.youtube.com)
+www.youtube.com,m.youtube.com##+js(intentional-redirect, 3, ^/feed/(explore|trending)\b, /feed/subscriptions, www.youtube.com|m.youtube.com)
+www.youtube.com,m.youtube.com##+js(intentional-redirect, 4, ^/gaming\b, /feed/subscriptions, www.youtube.com|m.youtube.com)

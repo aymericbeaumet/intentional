@@ -33,8 +33,11 @@ m.youtube.com##ytm-rich-item-renderer:has(a[href^="/shorts/"])
 m.youtube.com##ytm-video-with-context-renderer:has(a[href^="/shorts/"])
 
 ! --- Shorts player: one Short, no next one ---
-! The sequence endpoint feeds the swipe-to-next queue; the opened Short itself still loads.
+! YouTube embeds the first queue in the page, then fetches later batches separately.
+www.youtube.com,m.youtube.com##+js(set-constant, ytInitialReelWatchSequenceResponse, undefined)
 ||youtube.com/youtubei/v1/reel/reel_watch_sequence$xhr,1p
+! Desktop can also scroll cards that were already rendered before the list applied.
+www.youtube.com##ytd-shorts #shorts-container:style(overflow: clip !important)
 www.youtube.com##ytd-shorts #navigation-button-up
 www.youtube.com##ytd-shorts #navigation-button-down
 

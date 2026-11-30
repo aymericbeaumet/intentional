@@ -1,7 +1,10 @@
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { HOMEPAGE } from "../../src/compile/build.ts";
-import { type Index, renderIndex } from "../../src/site/generate.ts";
-import { PLATFORMS } from "../../src/site/platforms.ts";
+import { PLATFORMS } from "../../docs/install-guides.ts";
+import { build, HOMEPAGE, writeDist } from "../../src/compile/build.ts";
+import { generateSite, type Index, renderDirectory, renderIndex } from "../../src/site/generate.ts";
 
 const index: Index = {
   version: "1.2.3",
@@ -18,6 +21,7 @@ const index: Index = {
   ],
 };
 const html = renderIndex(index);
+const directory = renderDirectory(index);
 
 describe("website", () => {
   it("has an install section for every platform", () => {
@@ -39,15 +43,35 @@ describe("website", () => {
   });
 
   it("shows each site's policy, limits and intentional views, escaped", () => {
-    expect(html).toContain("Example &lt;Site&gt;");
-    expect(html).not.toContain("Example <Site>");
-    expect(html).toContain("https://www.example.com/following");
-    expect(html).toContain("No following URL");
-    expect(html).toContain(`${HOMEPAGE}brave/example.txt`);
+    expect(directory).toContain("Example &lt;Site&gt;");
+    expect(directory).not.toContain("Example <Site>");
+    expect(directory).toContain("https://www.example.com/following");
+    expect(directory).toContain("No following URL");
+    expect(directory).toContain(`${HOMEPAGE}brave/example.txt`);
   });
 
   it("explains leaving the native apps", () => {
     expect(html).toContain('id="apps"');
-    expect(html).toContain("Open as Web App");
+    expect(html).toContain('href="phone.html"');
   });
+});
+
+it("publishes the docs together with every distribution file at both subscription paths", () => {
+  const root = mkdtempSync(join(tmpdir(), "intentional-site-"));
+  try {
+    const dist = join(root, "dist");
+    const files = build([], { version: "1.2.3" });
+    writeDist(files, dist);
+    generateSite(dist);
+    for (const [path, expected] of files) {
+      for (const prefix of ["public", "public/dist"]) {
+        expect(readFileSync(join(root, prefix, path), "utf8")).toBe(expected);
+      }
+    }
+    for (const page of ["index.html", "sites.html", "phone.html", "advanced.html"]) {
+      expect(readFileSync(join(root, "public", page), "utf8")).toContain('href="style.css"');
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

@@ -37,9 +37,12 @@ policy:
       know" and the suggestion cards are found by their English heading or button label ("Invite …
       to connect", "Follow …"), so they only hide when LinkedIn is in English.
 
+# The two never match the same URL: uBO doesn't guarantee which redirect registers first.
 redirects:
-  # Open the first post in a highlighted list before handling the feed root.
-  - from: '^/feed/?\?(?:.*&)?highlightedUpdateUrns=(urn(?::|%3[Aa])li(?::|%3[Aa])[A-Za-z]+(?::|%3[Aa])[0-9]+)(?:&|,|%2[Cc]|$)'
+  # A feed link that highlights one post opens that post on its own.
+  - from: '^/feed/?\?(?:.*&)?highlightedUpdateUrns=(urn(?::|%3A)li(?::|%3A)[A-Za-z]+(?::|%3A)[0-9]+)'
     to: /feed/update/$1/
-  - from: '^/feed/?(?:\?.*)?$'
+  # The feed root, with or without a query (but not the links above). Single posts
+  # (/feed/update/…) are another path.
+  - from: '^/feed/?(\?(?!(?:.*&)?highlightedUpdateUrns=urn(?::|%3A)li(?::|%3A)[A-Za-z]+(?::|%3A)[0-9]).*)?$'
     to: /notifications/

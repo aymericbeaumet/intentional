@@ -88,7 +88,7 @@ pages:
   - name: a post opened by URL keeps the post and comments, drops related posts
     url: https://www.reddit.com/r/elsewhere/comments/gggggg/post/
     visible: ['#post-title', '#post-join', '#post-video', '#comments', '#community-info']
-    hidden: ['#related-posts', '#answers-suggested-queries-pdp', '#video-recommendations']
+    hidden: ['#t3_gggggg_related', '#related-posts', '#answers-suggested-queries-pdp', '#video-recommendations']
   - name: a profile keeps posts from communities you haven't joined
     url: https://www.reddit.com/user/someone/
     visible: ['#profile-post']
@@ -127,6 +127,11 @@ pages:
     visible: ['#siteTable']
 
 live:
+  - name: the mobile post keeps the comment tree without related posts under it
+    url: https://www.reddit.com/r/programming/comments/1y0aow0/postgresql_19_released/
+    mobile: true
+    visible: ['shreddit-post', 'shreddit-comment']
+    hidden: ['#mosaic-pdp-feed [id$="_related"]']
   - name: post page structure our rules rely on
     url: https://www.reddit.com/r/programming/comments/1y0aow0/postgresql_19_released/
     exists:

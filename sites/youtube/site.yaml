@@ -11,7 +11,7 @@ intentional:
 policy:
   allowed:
     - Watching a video opened by URL, with its comments
-    - A Short opened by URL (plays in the regular player)
+    - A Short opened by URL, with its comments and rating buttons
     - Subscriptions feed, channels, playlists, Watch later, history
     - Search results
   blocked:
@@ -23,11 +23,14 @@ policy:
     - Recommendation shelves injected into search results
   limitations:
     - Autoplay can't be switched off by a filter list. Turn it off once with the player's toggle, and YouTube remembers it.
+    - On mobile, blockers that skip scriptlets can leave preloaded Shorts swipeable. Enable the playback step to open shared Shorts in the regular player.
     - Without redirects (Brave, uBO Lite, AdGuard without Trusted), the home page stays reachable but its feed is hidden.
 
 redirects:
   - from: '^/(\?.*)?$'
     to: /feed/subscriptions
+  - from: '^/shorts/([A-Za-z0-9_-]+)/?\?(?:[^&]*&)*lc=([A-Za-z0-9_.-]+)(?:&|$)'
+    to: /watch?v=$1&lc=$2
   - from: "^/shorts/([A-Za-z0-9_-]+)"
     to: /watch?v=$1
   - from: '^/feed/(explore|trending)\b'

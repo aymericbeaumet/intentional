@@ -18,15 +18,27 @@ policy:
   blocked:
     - The For you timeline and its tab (Home switches to Following)
     - Explore, Trending and Who to follow pages (redirect to Home)
+    - The immersive video queue in either direction, including videos from the same profile
     - The "Discover more" posts under a post
     - Who to follow and Relevant people in the sidebar, Who to follow modules in timelines and on profiles
     - Trending and Today's News in the sidebar, the Explore button
   limitations:
+    - When logged out, X can redirect a shared viewer link to the status ID in its path before filters can read the selected video in its query. Share the video’s own post link to preserve it.
     - Following has no URL of its own, and since December 2025 X reopens For you on every load. With redirects on, the list clicks Following for you; without them, the For you timeline is hidden until you pick Following.
     - On narrow screens X puts search inside Explore, which redirects to Home. Search from the sidebar box on wider screens, or open x.com/search?q=… directly.
     - Ads in the Following timeline stay; this list removes recommendations, not ads.
 
+singleVideo:
+  path: '^/'
+  viewer: '[data-testid="vss-scroll-view"]'
+
 redirects:
+  - from: '^/(?:[A-Za-z0-9_]+|i/web)/status/[0-9]+/mediaViewer/?\?(?:[^&]*&)*currentTweet=([0-9]+)(?:&|$)'
+    to: /i/status/$1
+  - from: '^/((?:[A-Za-z0-9_]+|i/web)/status/[0-9]+)/mediaViewer/?(?:\?.*)?$'
+    to: /$1
+  - from: '^/i/videos?/?(?:\?.*)?$'
+    to: /home
   - from: '^/explore\b'
     to: /home
   - from: '^/i/trends\b'

@@ -22,7 +22,7 @@ policy:
     - Posts from communities you haven't joined, injected into Home ("Suggested for you", "Because you visited…", "Popular near you")
     - Recommended posts injected into community feeds
     - '"Suggested communities" blocks in feeds and the "Popular Communities" sidebar'
-    - '"Related posts" ("More posts you may like") and "People also ask about" next to a post'
+    - '"Related posts" ("More posts you may like") and "People also ask about" next to a post, and related posts below the mobile comment thread'
     - Video recommendations shown when a video ends
     - Trending searches and trending communities in the search box
     - The Popular and Explore entries of the left menu and sidebar links; Popular and All in old Reddit's top bar

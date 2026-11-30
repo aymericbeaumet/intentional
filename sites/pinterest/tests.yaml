@@ -40,12 +40,12 @@ pages:
     hidden: ['#today-tab']
   - name: a pin opened by URL keeps the pin and its comments, drops More to explore
     url: https://www.pinterest.com/pin/1111111111111111111/
-    visible: ['#pin-grid', '#main-item', '#closeup', '#pin-image', '#pin-title', '#creator', '#original-board', '#comments', '#comment-1']
+    visible: ['#pin-grid', '#main-item', '#closeup', '#pin-image', '#pin-title', '#creator', '#original-board', '#comments', '#comment-1', '#shared-pin']
     hidden: ['#related-item-1', '#related-item-2', '#related-interests', '#more-like-this']
   - name: a pin on a country subdomain, related pins under the closeup, is cleaned too
     url: https://fr.pinterest.com/pin/1111111111111111111/
     visible: ['#closeup', '#pin-image', '#pin-title', '#comments']
-    hidden: ['#related-title', '#related-item-1']
+    hidden: ['#recommendation-panel', '#related-title', '#related-item-1']
   - name: Explore is hidden
     url: https://www.pinterest.com/ideas/
     hidden: ['#ideas-header', '#ideas-today', '#ideas-board', '#ideas-grid', '#ideas-tab', '#shopping-tab']

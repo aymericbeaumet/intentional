@@ -26,10 +26,15 @@ policy:
     - Suggested accounts in the sidebar, in feeds and on profiles
     - The Explore and Reels buttons
   limitations:
+    - Instagram may ask logged-out mobile visitors to tap Continue on web or sign in to see all comments.
     - The Following view lives at an undocumented URL (?variant=following); Instagram could retire it.
     - Suggested posts are recognised by their English label ("Suggested for you", "Suggested reels"…). In other languages they stay in the feed.
     - In the narrow (phone) layout, Instagram's search button is the Explore button, so it's hidden too. Search stays reachable at instagram.com/explore/search/.
-    - Without redirects (Brave, uBO Lite, AdGuard without Trusted), the home page and Explore stay reachable but their posts are hidden, and the Reels feed only plays the reel you opened. AdGuard may only re-check these URL-based rules when the page reloads, so reload after switching feeds in the app.
+    - Without redirects (Brave, uBO Lite, AdGuard without Trusted), the home page and Explore stay reachable but their posts are hidden, and queued cards are hidden in the supported Reels layout. Enable the playback script to also intercept next-reel gestures. AdGuard may only re-check these URL-based rules when the page reloads, so reload after switching feeds in the app.
+
+singleVideo:
+  path: '^/(?:[\w.]+/)?reels?/[\w-]+/?$'
+  viewer: 'main:has(> div[role="toolbar"]) > div[aria-busy][tabindex]:has(video), header + div > div:has(> div[style*="transform-origin"] video)'
 
 redirects:
   - from: '^/(?:\?(?!(?:.*&)?variant=(?:following|favorites)(?:&|$)).*)?$'
@@ -38,6 +43,8 @@ redirects:
     to: /?variant=following
   - from: '^/reels/?(?:\?.*)?$'
     to: /?variant=following
+  - from: '^/reels/([A-Za-z0-9_-]+)/?\?(?:[^&]*&)*comment_id=([0-9]+)(?:&|$)'
+    to: /reel/$1/?comment_id=$2
   - from: '^/reels/([A-Za-z0-9_-]+)/?(?:\?.*)?$'
     to: /reel/$1/
   - from: '^/popular/?(?:\?.*)?$'

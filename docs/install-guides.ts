@@ -1,11 +1,12 @@
 // Install guides, one per platform. The website renders these; keep every
 // claim checkable and link to the blocker's own docs where a step lives.
 
-import type { Target } from "../model.ts";
+import type { Target } from "../src/model.ts";
 
 /** A step is plain text with optional inline actions rendered as buttons. */
 export type Step =
   | string
+  | { text: string; href: string }
   | { text: string; subscribe: Target }
   | { text: string; copy: "ublock-resources" | Target }
   | { text: string; install: "userscript" };
@@ -26,7 +27,7 @@ export interface Platform {
 }
 
 const UBO_REDIRECTS: Setup = {
-  title: "Turn on redirects in uBlock Origin",
+  title: "Enable shared-video playback in uBlock Origin",
   steps: [
     "Open the uBlock Origin dashboard → Settings, and tick “I am an advanced user”.",
     "Click the gears icon next to it to open the advanced settings.",
@@ -39,7 +40,7 @@ const UBO_REDIRECTS: Setup = {
 };
 
 const LITE_LIST: Step = {
-  text: "In the uBlock Origin Lite dashboard, select Optimal or Complete filtering so feeds can be hidden. Open Filter lists → Add filter list and enter this URL:",
+  text: "In uBlock Origin Lite, choose Complete filtering. Open Filter lists → Add filter list, then paste this URL:",
   copy: "ublock",
 };
 
@@ -65,7 +66,10 @@ export const PLATFORMS: Platform[] = [
     recommended: {
       title: "uBlock Origin",
       steps: [
-        "Install uBlock Origin from addons.mozilla.org (developer: Raymond Hill).",
+        {
+          text: "Install uBlock Origin for Firefox.",
+          href: "https://addons.mozilla.org/firefox/addon/ublock-origin/",
+        },
         {
           text: "Subscribe to the list, then confirm in the uBlock Origin tab that opens:",
           subscribe: "ublock",
@@ -82,7 +86,10 @@ export const PLATFORMS: Platform[] = [
     recommended: {
       title: "AdGuard AdBlocker",
       steps: [
-        "Install AdGuard AdBlocker from your browser's extension store.",
+        {
+          text: "Install AdGuard AdBlocker for your browser.",
+          href: "https://adguard.com/kb/adguard-browser-extension/installation/",
+        },
         "Open your browser's extensions page, open AdGuard's details and turn on “Allow user scripts” (Chrome needs it for custom lists).",
         {
           text: "Subscribe to the list. In the dialog, tick “Trusted” so redirects work, then add it:",
@@ -109,17 +116,16 @@ export const PLATFORMS: Platform[] = [
   {
     id: "brave",
     name: "Brave",
-    devices: "Windows, macOS, Linux, Android",
+    devices: "Windows, macOS, Linux",
     recommended: {
       title: "Brave Shields",
       steps: [
-        "Open brave://settings/shields/filters (on Android: brave://adblock).",
+        "Open brave://settings/shields/filters in Brave.",
         { text: "Under “Add custom filter lists”, paste this URL:", copy: "brave" },
       ],
     },
     redirects: { ...CHROMIUM_USERSCRIPTS, title: "Redirects on desktop with Tampermonkey" },
     alternatives: [],
-    notes: ["Brave on Android can't run userscripts: lists hide feeds there, but don't redirect."],
   },
   {
     id: "safari-mac",
@@ -128,7 +134,10 @@ export const PLATFORMS: Platform[] = [
     recommended: {
       title: "AdGuard for Safari",
       steps: [
-        "Install AdGuard for Safari (or AdGuard Mini) from the Mac App Store.",
+        {
+          text: "Install AdGuard Mini for Safari.",
+          href: "https://adguard.com/en/adguard-browser-extension/safari/overview.html",
+        },
         "In Safari → Settings → Extensions, enable every AdGuard extension, including the advanced one (it runs procedural rules and scripts).",
         {
           text: "In AdGuard → Filters → Custom, add this list and tick “Trusted” so redirects work:",
@@ -150,13 +159,35 @@ export const PLATFORMS: Platform[] = [
     ],
   },
   {
+    id: "brave-android",
+    name: "Android (Brave)",
+    devices: "Phones and tablets",
+    recommended: {
+      title: "Brave Shields",
+      steps: [
+        "Open brave://adblock in Brave.",
+        { text: "Under Custom filter lists, add this URL:", copy: "brave" },
+      ],
+    },
+    redirects: {
+      title: "For full playback protection",
+      steps: [
+        "Brave on Android supports list filtering. For the playback script, open the Firefox for Android guide and use Firefox for shared links.",
+      ],
+    },
+    alternatives: [],
+  },
+  {
     id: "android",
-    name: "Android",
+    name: "Android (Firefox)",
     devices: "Phones and tablets",
     recommended: {
       title: "Firefox + uBlock Origin",
       steps: [
-        "Install Firefox from the Play Store.",
+        {
+          text: "Get Firefox for Android.",
+          href: "https://www.mozilla.org/firefox/browsers/mobile/android/",
+        },
         "Menu → Extensions → install uBlock Origin.",
         { text: "Open this page in Firefox and subscribe:", subscribe: "ublock" },
       ],
@@ -178,12 +209,15 @@ export const PLATFORMS: Platform[] = [
   },
   {
     id: "ios",
-    name: "iPhone and iPad",
+    name: "iPhone or iPad (Safari)",
     devices: "iOS, iPadOS",
     recommended: {
-      title: "Safari + uBlock Origin Lite (free)",
+      title: "Enable filtering in Safari",
       steps: [
-        "Install uBlock Origin Lite from the App Store (developer: Raymond Hill).",
+        {
+          text: "Get uBlock Origin Lite from the App Store.",
+          href: "https://apps.apple.com/app/id6745342698",
+        },
         "Settings → Apps → Safari → Extensions → uBlock Origin Lite: turn it on and allow it on all websites.",
         LITE_LIST,
       ],
@@ -191,8 +225,12 @@ export const PLATFORMS: Platform[] = [
     redirects: {
       title: "Redirects with the Userscripts app (free)",
       steps: [
-        "Install “Userscripts” from the App Store and enable it in Settings → Apps → Safari → Extensions.",
-        { text: "Open the userscript in Safari and save it with Userscripts:", install: "userscript" },
+        { text: "Get Userscripts from the App Store.", href: "https://apps.apple.com/app/id1463298887" },
+        "Open Userscripts once. In Settings → Apps → Safari → Extensions, enable Userscripts and allow access to the sites you filter.",
+        {
+          text: "Open this script in Safari. From the page menu, tap Userscripts, then Install:",
+          install: "userscript",
+        },
       ],
     },
     alternatives: [

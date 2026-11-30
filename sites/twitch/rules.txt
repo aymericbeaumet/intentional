@@ -23,3 +23,8 @@ www.twitch.tv##.find-me:has([data-test-selector="shelf-card-selector"])
 m.twitch.tv##li[role="presentation"]:has(> a[role="tab"][href="/"])
 m.twitch.tv##a[href="/directory"]
 m.twitch.tv##:matches-path(/^\/(\?|$)/) #page-main-content-wrapper
+
+! --- Shared clip: remove the clip shelf, keep the channel's own Clips library ---
+www.twitch.tv##:matches-path(/^\/[^/]+\/clip\//) .channel-info-content div:has(> .tw-tower > [data-a-target^="clips-card-"])
+! Mobile puts the current clip's details first, then links to more clips.
+m.twitch.tv##:matches-path(/^\/(?:[^/]+\/)?clip\//) [class*="secondaryContent--"] > div:has(> a[href*="/clip/"]) ~ div:has(> a[href*="/clip/"])

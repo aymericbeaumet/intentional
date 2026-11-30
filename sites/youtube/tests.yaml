@@ -9,6 +9,7 @@ fixtures:
   - { url: '^https://www\.youtube\.com/@', file: channel.html }
   - { url: '^https://m\.youtube\.com/(\?.*)?$', file: m-home.html }
   - { url: '^https://m\.youtube\.com/feed/subscriptions', file: m-subscriptions.html }
+  - { url: '^https://m\.youtube\.com/shorts/', file: m-shorts.html }
   - { url: '^https://m\.youtube\.com/watch', file: m-watch.html }
 
 network:
@@ -22,6 +23,19 @@ network:
     type: fetch
     expect: allow
     why: the Short that was opened
+  - url: https://m.youtube.com/youtubei/v1/next?prettyPrint=false
+    from: https://m.youtube.com/shorts/VzNb1yjNFxM
+    type: fetch
+    expect: allow
+    why: opening and paging through comments
+  - url: https://www.youtube.com/youtubei/v1/like/like?prettyPrint=false
+    from: https://www.youtube.com/shorts/VzNb1yjNFxM
+    type: fetch
+    expect: allow
+  - url: https://www.youtube.com/youtubei/v1/like/dislike?prettyPrint=false
+    from: https://www.youtube.com/shorts/VzNb1yjNFxM
+    type: fetch
+    expect: allow
   - url: https://www.youtube.com/youtubei/v1/player?prettyPrint=false
     from: https://www.youtube.com/watch?v=AAAAAAAAAAA
     type: fetch
@@ -39,6 +53,7 @@ network:
     why: a Short opened by URL is allowed (redirects then show it in the regular player)
 
 redirects:
+  - { url: 'https://m.youtube.com/shorts/BBBBBBBBBBB?feature=share&lc=Ugz123.456', expect: 'https://m.youtube.com/watch?v=BBBBBBBBBBB&lc=Ugz123.456' }
   - { url: "https://www.youtube.com/", expect: "https://www.youtube.com/feed/subscriptions" }
   - { url: "https://www.youtube.com/?app=desktop", expect: "https://www.youtube.com/feed/subscriptions" }
   - { url: "https://m.youtube.com/", expect: "https://m.youtube.com/feed/subscriptions" }
@@ -84,12 +99,15 @@ pages:
     hidden: ["#related", "#related-results", "#end-card", "#videowall", "#endscreen", "#fullscreen-grid"]
   - name: a Short opened by URL plays without previous/next
     url: https://www.youtube.com/shorts/BBBBBBBBBBB
-    visible: ["#short-video"]
+    visible: ["#short-video", "#like", "#dislike", "#short-comments"]
     hidden: ["#navigation-button-up", "#navigation-button-down"]
+  - name: mobile Shorts keep the opened video, ratings and comments
+    url: https://m.youtube.com/shorts/VzNb1yjNFxM
+    visible: ["#short-video", "#like", "#dislike", "#short-comments"]
   - name: a Short opened by URL plays in the regular player
     url: https://www.youtube.com/shorts/BBBBBBBBBBB?feature=share
     expectUrl: https://www.youtube.com/watch?v=BBBBBBBBBBB
-    visible: ["#video"]
+    visible: ["#video", "#comments", "#like", "#dislike"]
     hidden: ["#related"]
   - name: search keeps results and drops Shorts and recommendation shelves
     url: https://www.youtube.com/results?search_query=intentional
@@ -130,6 +148,11 @@ pages:
     url: https://m.youtube.com/feed/subscriptions
     visible: ["#m-sub-video"]
     hidden: ["#m-sub-short", "#m-sub-reel-shelf", "#m-sub-lockup", "#m-sub-lockup-v2", "#m-sub-rich-short"]
+  - name: a shared mobile Short opens with the same video and its comments
+    url: https://m.youtube.com/shorts/BBBBBBBBBBB?feature=share
+    expectUrl: https://m.youtube.com/watch?v=BBBBBBBBBBB
+    visible: ['#m-player', '#m-comments', '#like', '#dislike']
+    hidden: ['#m-related']
   - name: mobile watch page drops related videos and end screens
     url: https://m.youtube.com/watch?v=AAAAAAAAAAA
     visible: ["#m-player", "#m-metadata", "#m-comments"]
@@ -151,6 +174,6 @@ live:
     cookies: [{ name: SOCS, value: CAI, domain: .youtube.com }]
     expectUrl: https://www.youtube.com/feed/subscriptions
   - name: a Short opens in the regular player
-    url: https://www.youtube.com/shorts/jNQXAC9IVRw
+    url: https://www.youtube.com/shorts/VzNb1yjNFxM
     cookies: [{ name: SOCS, value: CAI, domain: .youtube.com }]
-    expectUrl: https://www.youtube.com/watch?v=jNQXAC9IVRw
+    expectUrl: https://www.youtube.com/watch?v=VzNb1yjNFxM

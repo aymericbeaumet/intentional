@@ -1,15 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Shorts - YouTube</title></head>
 <body>
-<ytd-app>
-  <ytd-page-manager id="page-manager">
-    <ytd-shorts>
-      <div id="shorts-container">
-        <ytd-reel-video-renderer id="reel"><video id="short-video"></video></ytd-reel-video-renderer>
+  <ytd-shorts>
+    <div id="shorts-container" style="height: 300px; overflow: hidden">
+      <div id="shorts-inner-container">
+        <div class="reel-video-in-sequence-new" style="height: 300px">
+          <video id="short-video"></video>
+          <button id="like">Like</button><button id="dislike">Dislike</button>
+          <details id="short-comments"><summary>Comments</summary>
+            <div id="comment-list" tabindex="0" style="height: 3em; overflow-y: auto"><p style="height: 12em">Replies</p></div>
+          </details>
+        </div>
+        <div class="reel-video-in-sequence-new" style="height: 300px">Another Short</div>
       </div>
-      <div id="navigation-button-up"><button>Previous</button></div>
-      <div id="navigation-button-down"><button>Next</button></div>
-    </ytd-shorts>
-  </ytd-page-manager>
-</ytd-app>
+    </div>
+    <div id="navigation-button-up"><button>Previous</button></div>
+    <div id="navigation-button-down"><button>Next</button></div>
+  </ytd-shorts>
 </body></html>

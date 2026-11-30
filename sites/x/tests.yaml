@@ -1,5 +1,7 @@
 # yaml-language-server: $schema=../../src/schema/tests.schema.json
 fixtures:
+  - { url: '^https://x\.com/(?:[\w]+|i/web)/status/\d+/mediaViewer', file: video.html }
+  - { url: '^https://x\.com/compose/post(?:\?|$)', file: home.html }
   - { url: '^https://x\.com/home/?(\?|$)', file: home.html }
   - { url: '^https://x\.com/(explore|i/trends|i/connect_people)', file: explore.html }
   - { url: '^https://x\.com/i/lists/', file: list.html }
@@ -7,7 +9,22 @@ fixtures:
   - { url: '^https://x\.com/[^/]+/status/\d+', file: status.html }
   - { url: '^https://x\.com/[^/?]+/?(\?.*)?$', file: profile.html }
 
+network:
+  - { url: 'https://x.com/i/api/graphql/hash/ImmersiveMedia?variables=test', from: 'https://x.com/creator/status/123/mediaViewer', type: fetch, expect: block }
+  - { url: 'https://api.x.com/graphql/hash/ImmersiveProfile?variables=test', from: 'https://x.com/creator/status/123/mediaViewer?mode=profile', type: fetch, expect: block }
+  - { url: 'https://x.com/i/api/graphql/hash/MediaTabVideoMixer?variables=test', from: 'https://x.com/i/video', type: fetch, expect: block }
+  - { url: 'https://x.com/i/api/graphql/hash/TweetDetail?variables=test', from: 'https://x.com/creator/status/123', type: fetch, expect: allow }
+  - { url: 'https://x.com/i/api/graphql/hash/UserMedia?variables=test', from: 'https://x.com/creator/media', type: fetch, expect: allow }
+  - { url: 'https://video.twimg.com/ext_tw_video/123/video.mp4', from: 'https://x.com/creator/status/123', type: media, expect: allow }
+
 redirects:
+  - { url: 'https://x.com/i/videos?src=nav', expect: 'https://x.com/home' }
+  - { url: 'https://x.com/i/video', expect: 'https://x.com/home' }
+  - { url: 'https://x.com/creator/status/123/mediaViewer', expect: 'https://x.com/creator/status/123' }
+  - { url: 'https://x.com/creator/status/123/mediaViewer?mode=profile&currentTweet=456&currentTweetUser=other', expect: 'https://x.com/i/status/456' }
+  - { url: 'https://x.com/i/web/status/123/mediaViewer?mediaIndex=2', expect: 'https://x.com/i/web/status/123' }
+  - { url: 'https://x.com/creator/status/123/video/2', expect: null }
+  - { url: 'https://x.com/i/videos/tweet/123', expect: null }
   - { url: 'https://x.com/explore', expect: 'https://x.com/home' }
   - { url: 'https://x.com/explore/tabs/for-you', expect: 'https://x.com/home' }
   - { url: 'https://x.com/explore/tabs/trending?src=x', expect: 'https://x.com/home' }
@@ -26,6 +43,26 @@ redirects:
   - { url: 'https://x.com/explorer/status/1111111111111111111', expect: null }
 
 pages:
+  - name: a shared immersive link opens the selected post and its replies
+    url: https://x.com/creator/status/123/mediaViewer?currentTweet=456
+    expectUrl: https://x.com/i/status/456
+    visible: ['#focal-video', '#reply-composer', '#reply']
+  - name: opening the viewer from a post returns to that post
+    url: https://x.com/creator/status/123
+    steps: [{ navigate: /creator/status/123/mediaViewer }]
+    expectUrl: https://x.com/creator/status/123
+    visible: ['#focal-video', '#reply-composer']
+  - name: the basic list keeps the player and the separate conversation drawer
+    url: https://x.com/creator/status/123/mediaViewer
+    visible: ['#playing', '#replies', '#like', '#share']
+  - name: the mobile quote composer keeps its Post button over the mounted Home timeline
+    url: 'https://x.com/compose/post?attachment_url=https://x.com/someone/status/1111111111111111111'
+    visible: ['#quote-post', '#quote-text', '#quote-original']
+    hidden: ['#for-you-timeline']
+  - name: a quote composer over Explore keeps its Post button
+    url: https://x.com/explore
+    visible: ['#quote-post', '#quote-text', '#quote-original']
+    hidden: ['#explore-trends']
   - name: the For you timeline and its tab are hidden
     url: https://x.com/home
     hidden: ['#for-you-timeline', '#tab-for-you']
@@ -84,7 +121,7 @@ live:
     url: https://x.com/home
     login: true
     exists:
-      - '[data-testid="primaryColumn"] section'
+      - '[data-testid="primaryColumn"] section[role="region"] > div[aria-label] [data-testid="cellInnerDiv"]'
       - '[role="tablist"] > div:first-child > [role="tab"][href="/home"][aria-selected]'
       - '[role="tablist"] > div:nth-child(2) > [role="tab"]'
   - name: post page structure
