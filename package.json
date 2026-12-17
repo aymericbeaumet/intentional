@@ -30,10 +30,10 @@
   },
   "devDependencies": {
     "@adguard/aglint": "3.0.3",
-    "@adguard/agtree": "4.4.0",
+    "@adguard/agtree": "5.0.1",
     "@adguard/extended-css": "2.3.0",
-    "@adguard/scriptlets": "2.6.0",
-    "@adguard/tsurlfilter": "6.1.0",
+    "@adguard/scriptlets": "3.0.1",
+    "@adguard/tsurlfilter": "7.0.1",
     "@biomejs/biome": "2.6.9",
     "@gorhill/ubo-core": "0.1.30",
     "@puppeteer/browsers": "3.3.0",
